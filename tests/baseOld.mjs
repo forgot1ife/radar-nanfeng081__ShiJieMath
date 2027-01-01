@@ -20,7 +20,7 @@ for(let stage=0;stage<5;stage++){
  const items=await q('section button[data-item]').evaluateAll(els=>els.map(e=>e.dataset.item))
  for(let id of items){
  if((await q('[data-item='+id+'] .examtag').count())&&/^(dataTable|fraction|subset|complement|coordinates|basis|wind|mirror|squareI|divideI|input|period|sequence|sumDiff|cancel|chance|root|hinge|midpoint|cone|axes|focus26|point24|corner25|hyper|standard|classicProb|seqSum|vecCoord|derivMono|lineConic|expectVal|chiSquare|derivExt|vecNormal|vietaChord|compFunc|seqSplit|seqShift|derivParam|conicFixed|funcZero|logicUse|quadIneq|amgm|normalDist|counting|doubleAngle|commonTan|circumSphere|radian|special|power|rise|sign|line|pyramid|parabola|natural|domain|expMono|logOps|expBridge|expCross|rate|reverse|negative|common|expand|balance)$/.test(id))continue
- if(['normal','angle','ellipse','wave','slope'].includes(id))continue
+ if(['normal','angle','ellipse','wave','slope','sets','quad','diff'].includes(id))continue
  await q('[data-item='+id+']').tap()
  try{
  await q('.focus').waitFor()

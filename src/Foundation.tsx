@@ -13,6 +13,8 @@ import {PaperCheck} from './PaperCheck'
 import {Recall,hasRecall} from './Recall'
 import {ExamWalkthrough} from './ExamWalkthrough'
 import {MascotCard,personas,pickPersona} from './Mascot'
+import {hasCourseThumb} from './CourseThumb'
+import {spawnCompletionStar,triggerHaptic} from './motion'
 
 const day=86400000
 const steps=['理解','原理','真题','自测']
@@ -36,22 +38,25 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a})
  const [step,change]=useState(()=>due(id)?3:progress(id).step??0)
+ const [dir,setDir]=useState<''|'next'|'prev'>('')
  const [hint,reveal]=useState(0),[choice,answer]=useState(-1),[lost,warn]=useState(false)
  const save=(patch:RecordStep)=>{
  const r=cache[id]={...progress(id),...patch}
  try{storage.setItem('base-v1-'+id,JSON.stringify(r))}catch{warn(true)}
  }
- const go=(i:number)=>{change(i);save({step:i});window.scrollTo(0,0)}
+ const go=(i:number)=>{setDir(i>=step?'next':'prev');change(i);save({step:i});window.scrollTo(0,0)}
  const select=(j:number)=>{
  const ok=f.correct===j,r=progress(id)
+ if(ok)triggerHaptic('correct')
  if(choice===-1&&(!r.due||due(id)))save({step:3,first:r.first??ok,recovered:!!r.due&&ok,due:Date.now()+(r.due&&ok?7:1)*day})
  answer(j)
  }
  return <article className="leaf focus basic">
- <small>{bands[f.stage]} 分　·　{f.book}</small><h1>{f.name}</h1><div className="source">{f.exam}</div><Citation source={f.source}/>
+ <div className="lesson-hero-bar" data-lesson-hero="true"><small>{bands[f.stage]} 分　·　{f.book}</small><h1>{f.name}</h1><div className="source">{f.exam}</div></div><Citation source={f.source}/>
  <div className="pathway">{steps.map((s,i)=><button key={s} aria-pressed={step===i} onClick={()=>go(i)}>{s}</button>)}</div>
  {lost&&<small>浏览器禁止保存，关闭页面后进度可能丢失。</small>}
- {step===0&&<><MascotCard id={id} stage={f.stage} size="chibi" mood="idle" richText={f.intro}/><Enlarge><BasicVisual id={id}/></Enlarge></>}
+ <div key={step} className={'step-pane'+(dir?' step-pane-'+dir:'')}>
+ {step===0&&<><MascotCard id={id} stage={f.stage} size="chibi" mood="idle" richText={f.intro}/><div className="hero-model-box" data-hero-model={hasCourseThumb(id)?'true':undefined}><Enlarge><BasicVisual id={id}/></Enlarge></div></>}
  {step===1&&<><h2>为什么这样做？</h2><MascotCard id={id} stage={f.stage} size="chibi" mood="think" richText={f.why}/><div className="explain"><Text text={f.rule}/></div>
  <details><summary>带着这一步，再试一次</summary><Enlarge><BasicVisual id={id}/></Enlarge></details></>}
  {step===2&&<><small>按原题拆步，先自己想一步，再随时展开下方可视化原题讲解（不用翻试卷）。</small><p><Text text={f.ask}/></p>{id==='dataTable'&&<Table plain/>}<ReadPrompt id={id}/>
@@ -69,7 +74,8 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  {choice>=0&&choice!==f.correct&&<QuickDiagnosis id={id} link={link}/>}
  {choice>=0&&choice!==f.correct&&<button className="jump" onClick={()=>go(1)}>回到这一步的原理</button>}
  </>}
- <div className="turns"><button disabled={!step} onClick={()=>go(step-1)}>上一步</button><button onClick={()=>step===3?exit():go(step+1)}>{['看原理','试做真题','独立做一次','回到目录'][step]}</button></div>
+ </div>
+ <div className="turns"><button disabled={!step} onClick={()=>go(step-1)}>上一步</button><button onClick={e=>{if(step===1)spawnCompletionStar(e.currentTarget,id);if(step===3)exit();else go(step+1)}}>{['看原理','试做真题','独立做一次','回到目录'][step]}</button></div>
  {f.back&&<button className="jump" onClick={()=>link(f.back)}>← 先补　{title(f.back)}</button>}
  {f.next&&title(f.next)&&<button className="jump branch" onClick={()=>link(f.next)}>接着学　{title(f.next)} →</button>}
  </article>

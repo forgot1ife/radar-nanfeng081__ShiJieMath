@@ -8,7 +8,7 @@ description: >-
   React adaptation workflow or the data-driven JSON course-pack specification.
 ---
 
-# 拾阶内容工坊（ShiJie Content Studio · v2027.5.0）
+# 拾阶内容工坊（ShiJie Content Studio · v2027.6.0）
 
 将《拾阶数学·2027 新高考全国Ⅰ卷（ShiJieMath）》的真实制作方法论、工程规范与跨学科实测经验，沉淀为一套**可直接喂给任意 AI（DeepSeek / GPT / Gemini / Claude / Codex / Antigravity）的开源 Skills 与工作流模板**。
 
@@ -122,3 +122,10 @@ description: >-
 路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
 
 `node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。
+
+## 2027.6 设计规范与模块入口
+
+- **全局 Design Tokens**：`src/tokens.css` 统一管理墨绿与暖白纸面色阶、正确/错误/提示语义色、字号圆角间距、按压微缩反馈、章节内部方向切页动效（`.step-pane-next/prev`）与原生 View Transition API 共享转场样式。
+- **目录微动缩略图**：`src/CourseThumb.tsx` 作为统一入口，由 `src/thumbs/`（`clock.ts` 共享 15fps 视口+滚动暂停时钟 + `core.tsx` / `geometry.tsx` / `calculus.tsx` / `registry.ts`）按课程 ID 提供轻量矢量缩略图；无对应图形的课程自动隐藏缩略图框，不影响文科复用。
+- **共享元素转场与动效偏好**：`src/motion.ts` 转发 `src/motion/`（`prefs.ts`、`transition.ts`、`star.ts`），支持首页右上角「小图动效」一键开关、系统 `prefers-reduced-motion` 自动遵循、零权限安卓 WebView 自动隐藏触觉开关，以及首屏模型标注 `data-hero-model="true"` 自动参与共享转场。
+- **首页「拾阶而上」大卡与原三课解耦**：`src/CoverStairs.tsx` 绘制透视阶梯与进度点亮星标；`src/basic/{sets,quad,diff}.ts` 与 `src/NormalChapter.tsx` 按单课拆分，内嵌模式下每课独立呈现步骤目录与进度。

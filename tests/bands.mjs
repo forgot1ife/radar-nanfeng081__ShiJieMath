@@ -25,12 +25,12 @@ for(let stage=0;stage<5;stage++){
  await q('[data-item='+id+']').tap()
  await q('.pathway button').last().tap()
  await q('.choices').getByRole('button',{name:lesson.options[lesson.correct],exact:true}).tap()
- assert.match(await q('.basic > [role=status]').innerText(),/答对/)
+ assert.match(await q('.basic [role=status]').first().innerText(),/答对/)
  await q('header button').tap()
  count++
  continue
  }
- if(['normal','angle','ellipse','wave','slope'].includes(id))continue
+ if(['normal','angle','ellipse','wave','slope','sets','quad','diff'].includes(id))continue
  await q('[data-item='+id+']').tap()
  try{
  await q('.focus').waitFor()

@@ -23,7 +23,7 @@ export function MascotCard({
  id?:string
  stage?:number
  persona?:PersonaId
- size?:'large'|'chibi'
+ size?:'large'|'chibi'|'compact'
  mood?:Mood
  prefix?:string
  text?:string
@@ -34,7 +34,7 @@ export function MascotCard({
  const pid=persona||pickPersona(id,stage)
  const info=personas[pid]
  const src=size==='large'?info.full:info.faces[mood]
- const icon=moodIcon[mood]
+ const icon=size==='compact'?'':moodIcon[mood]
  const cls=`mascot mascot-${pid==='gpt'?'dragon':pid} mascot-${size} mood-${mood}`
  return <div className={cls} role={asStatus?'status':undefined}>
   <div className="mascot-art">

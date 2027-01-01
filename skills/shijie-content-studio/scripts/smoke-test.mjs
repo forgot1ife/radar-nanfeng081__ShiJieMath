@@ -109,7 +109,10 @@ for (const id of idsToTest) {
 
   // 返回目录
   const backBtn = page.getByRole('button', { name: '课程目录' })
-  if ((await backBtn.count()) > 0) await backBtn.click()
+  if ((await backBtn.count()) > 0) {
+    await backBtn.click()
+    await page.waitForSelector('button[data-item], a[data-item]', { timeout: 5000 })
+  }
 }
 
 // 1280px 桌面宽度检查

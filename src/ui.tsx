@@ -1,8 +1,10 @@
 import { lazy, Suspense, useState } from 'react'
 import katex from 'katex'
 import 'katex/dist/katex.min.css'
-import { Lightbulb, Check, ArrowRight, RotateCcw, BookOpen } from 'lucide-react'
+import { Lightbulb, Check, X, ArrowRight, RotateCcw, BookOpen } from 'lucide-react'
 import type { Quiz, State, Update } from './course'
+import { MascotCard, personas, pickPersona } from './Mascot'
+import { triggerHaptic } from './motion'
 const Field = lazy(() => import('./Input'))
 export function Formula({ value }: { value: string }) {
   return (
@@ -27,12 +29,16 @@ export function QuizBox({
   update,
   review,
   independent,
+  courseId,
+  stage,
 }: {
   quiz: Quiz
   w: State
   update: Update
   review: () => void
   independent: boolean
+  courseId?: string
+  stage?: number
 }) {
   const [busy, set] = useState(false),
     [open, diagnose] = useState(false)
@@ -41,6 +47,8 @@ export function QuizBox({
     hints = w.hint || 0,
     selected = w.choice || [],
     d = q.check
+  const personaId = pickPersona(courseId, stage)
+  const persona = personas[personaId]
   const clear = { result: undefined, diagnosis: undefined }
   function edit(v: string) {
     update({ ...clear, input: v })
@@ -51,26 +59,29 @@ export function QuizBox({
       set(true)
       try {
         const { equivalent } = await import('./grade')
-        update({ result: equivalent(v, q.answer as string) })
+        const res = equivalent(v, q.answer as string)
+        if (res === 'right') triggerHaptic('correct')
+        update({ result: res })
       } finally {
         set(false)
       }
-    } else if (q.kind === 'number')
-      update({
-        result: !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(v)
-          ? 'invalid'
-          : Number(v) === q.answer
-            ? 'right'
-            : 'wrong',
-      })
-    else
-      update({
-        result: !selected.length
-          ? 'invalid'
-          : JSON.stringify([...selected].sort((a, b) => a - b)) === JSON.stringify(q.answer)
-            ? 'right'
-            : 'wrong',
-      })
+    } else if (q.kind === 'number') {
+      const res = !/^[-+]?(\d+\.?\d*|\.\d+)$/.test(v)
+        ? 'invalid'
+        : Number(v) === q.answer
+          ? 'right'
+          : 'wrong'
+      if (res === 'right') triggerHaptic('correct')
+      update({ result: res })
+    } else {
+      const res = !selected.length
+        ? 'invalid'
+        : JSON.stringify([...selected].sort((a, b) => a - b)) === JSON.stringify(q.answer)
+          ? 'right'
+          : 'wrong'
+      if (res === 'right') triggerHaptic('correct')
+      update({ result: res })
+    }
   }
   return (
     <section className="quiz">
@@ -86,26 +97,33 @@ export function QuizBox({
       </h3>
       {q.options ? (
         <div className={'options ' + (q.options.every((t) => t.length <= 2) ? 'brief' : '')}>
-          {q.options.map((op, i) => (
-            <button
-              key={i}
-              aria-pressed={selected.includes(i)}
-              onClick={() =>
-                update({
-                  ...clear,
-                  choice:
-                    q.kind === 'single'
-                      ? [i]
-                      : selected.includes(i)
-                        ? selected.filter((n) => n !== i)
-                        : [...selected, i],
-                })
-              }
-            >
-              <i className={q.kind}>{selected.includes(i) && <Check size={15} />}</i>
-              <Text text={op} />
-            </button>
-          ))}
+          {q.options.map((op, i) => {
+            const picked = selected.includes(i)
+            const state = picked ? (right ? 'right' : wrong ? 'wrong' : undefined) : undefined
+            return (
+              <button
+                key={i}
+                aria-pressed={picked}
+                data-state={state}
+                onClick={() =>
+                  update({
+                    ...clear,
+                    choice:
+                      q.kind === 'single'
+                        ? [i]
+                        : picked
+                          ? selected.filter((n) => n !== i)
+                          : [...selected, i],
+                  })
+                }
+              >
+                <i className={q.kind}>
+                  {picked && (state === 'wrong' ? <X size={14} strokeWidth={2.5} /> : <Check size={14} strokeWidth={2.5} />)}
+                </i>
+                <Text text={op} />
+              </button>
+            )
+          })}
         </div>
       ) : q.kind === 'number' ? (
         <input
@@ -127,13 +145,21 @@ export function QuizBox({
           </Suspense>
         </div>
       )}
-      {!independent &&
-        q.hints?.slice(0, hints).map((t, i) => (
-          <div className="tip" key={i}>
-            <Lightbulb size={18} />
-            提示 {i + 1}　{t}
-          </div>
-        ))}
+      {!independent && hints > 0 && q.hints && (
+        <div className="quiz-hints-wrap">
+          <MascotCard id={courseId} stage={stage} size="chibi" mood="think">
+            {q.hints.slice(0, hints).map((t, i) => (
+              <div className="tip" key={i}>
+                <Lightbulb size={16} />
+                <div>
+                  {i === 0 && <strong>{persona.hintLead}</strong>}
+                  提示 {i + 1}　{t}
+                </div>
+              </div>
+            ))}
+          </MascotCard>
+        </div>
+      )}
       <div className="qbuttons">
         {right ? (
           <button
@@ -159,26 +185,36 @@ export function QuizBox({
         )}
       </div>
       {w.result && (
-        <div className={'feedback ' + (right ? 'ok' : '')} role="status">
-          {right ? (
-            <>
-              <strong>答对了！</strong>
-              <Text text={q.why} />
-            </>
-          ) : wrong ? (
-            '这次还没答对。可以改完再试，也可以先做一个小检查。'
-          ) : q.kind === 'math' ? (
-            '请输入含 x 的一次式或常数，可用括号和数字分母。请检查是否有空位或除以 0。'
-          ) : q.options ? (
-            '请先选择答案。'
-          ) : (
-            '请填写一个数字。'
-          )}
-          {wrong && !(open || w.diagnosis !== undefined) && (
-            <button className="outline" onClick={() => diagnose(true)}>
-              做个小检查 <ArrowRight size={16} />
-            </button>
-          )}
+        <div className={'feedback ' + (right ? 'ok' : wrong ? 'wrong' : 'warn')} role="status">
+          <div className="feedback-row">
+            <img
+              className="feedback-avatar"
+              src={persona.faces[right ? 'happy' : wrong ? 'sad' : 'think']}
+              alt={persona.name}
+              decoding="async"
+            />
+            <div className="feedback-body">
+              {right ? (
+                <>
+                  <strong>答对了！</strong>
+                  <Text text={q.why} />
+                </>
+              ) : wrong ? (
+                '这次还没答对。可以改完再试，也可以先做一个小检查。'
+              ) : q.kind === 'math' ? (
+                '请输入含 x 的一次式或常数，可用括号和数字分母。请检查是否有空位或除以 0。'
+              ) : q.options ? (
+                '请先选择答案。'
+              ) : (
+                '请填写一个数字。'
+              )}
+              {wrong && !(open || w.diagnosis !== undefined) && (
+                <button className="outline" onClick={() => diagnose(true)}>
+                  做个小检查 <ArrowRight size={16} />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
       {wrong && (open || w.diagnosis !== undefined) && (

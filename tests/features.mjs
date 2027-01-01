@@ -166,7 +166,7 @@ try{
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true)
  await tap('.expanded .visual-bar button')
  await q('.choices').getByText(foundations.funcZero.options[foundations.funcZero.correct],{exact:true}).tap()
- assert.match(await q('.basic > [role=status]').innerText(),/答对/)
+ assert.match(await q('.basic [role=status]').first().innerText(),/答对/)
  await tap('header button')
  // 80分以上进阶 Focus（stage 3）：默认无图，填错弹出错因引导解析图，改正后显示结果正确
  await q('.bands button').nth(3).tap()

@@ -62,7 +62,7 @@ for(let stage=0;stage<5;stage++){
  await q('.turns button').last().tap()
  assert.equal(await q('svg.mini,.tryit,.reveal,.proof').count(),0)
  await q('.choices').getByRole('button',{name:l.options[(l.correct+1)%3],exact:true}).tap()
- assert.match(await q('.basic > [role=status]').innerText(),/检查/)
+ assert.match(await q('.basic [role=status]').first().innerText(),/检查/)
  if(await q('.probe').count()){
  await q('.probe summary').tap()
  await q('.probe button').first().tap()
@@ -70,7 +70,7 @@ for(let stage=0;stage<5;stage++){
  await check('probe')
  }
  await q('.choices').getByRole('button',{name:l.options[l.correct],exact:true}).tap()
- assert.match(await q('.basic > [role=status]').innerText(),/答对/)
+ assert.match(await q('.basic [role=status]').first().innerText(),/答对/)
  await q('.basic summary').first().tap()
  await q('.recall input').fill('1/0')
  await q('.recall form button').tap()

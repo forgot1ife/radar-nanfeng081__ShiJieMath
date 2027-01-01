@@ -25,15 +25,27 @@ import { courses } from './content'
 import type { State, Update } from './course'
 import { Text, Formula, QuizBox } from './ui'
 import Venn from './Venn'
+import { spawnCompletionStar } from './motion'
 import './style.css'
 const Graph = lazy(() => import('./Graph'))
-export function BasicCourse({ initial }: { initial: Progress }) {
+export function BasicCourse({
+  initial,
+  embedded = false,
+  onExit,
+  onProgress,
+}: {
+  initial: Progress
+  embedded?: boolean
+  onExit?: () => void
+  onProgress?: (p: Progress) => void
+}) {
   const [p, set] = useState(initial),
     [dialog, show] = useState(''),
     [saved, save] = useState(true)
   const [missing, showMissing] = useState(false)
   const [back, returnTo] = useState(''),
-    [note, notify] = useState('')
+    [note, notify] = useState(''),
+    [dir, setDir] = useState<'' | 'next' | 'prev'>('')
   const c = courses.find((x) => x.id === p.course) || courses[0],
     idx = Math.max(
       0,
@@ -59,6 +71,10 @@ export function BasicCourse({ initial }: { initial: Progress }) {
     } else modal.current?.close()
   }, [dialog])
   useEffect(() => {
+    set((prev) => (prev.course === initial.course ? prev : { ...prev, course: initial.course }))
+  }, [initial.course])
+  useEffect(() => {
+    onProgress?.(p)
     db.then((d) => d.put('progress', p, 'v1'))
       .then(() => save(true))
       .catch(() => save(false))
@@ -66,17 +82,24 @@ export function BasicCourse({ initial }: { initial: Progress }) {
   useEffect(() => {
     notify('')
     window.scrollTo(0, 0)
-    remember(c.id)
+    if (!embedded) remember(c.id)
     document.title = s.title + ' · 拾阶数学'
-  }, [key])
-  function go(id: string, step?: string, from = '') {
+  }, [key, embedded])
+  function go(id: string, step?: string, from = '', animate = false) {
     if (from && step === s.id) window.scrollTo(0, 0)
+    if (animate && id === c.id && step && step !== s.id) {
+      const nextIdx = c.steps.findIndex((x) => x.id === step)
+      setDir(nextIdx >= idx ? 'next' : 'prev')
+    } else {
+      setDir('')
+    }
     showMissing(false)
     returnTo(from)
     show('')
     set((prev) => ({ ...prev, course: id, steps: step ? { ...prev.steps, [id]: step } : prev.steps }))
   }
-  function next() {
+  const starStepIds: Record<string, string> = { sets: 'symbols', quad: 'vertex', diff: 'line' }
+  function next(anchor?: HTMLElement | null) {
     if (!ready) {
       notify(
         s.placements
@@ -88,15 +111,44 @@ export function BasicCourse({ initial }: { initial: Progress }) {
       return
     }
     update({ done: true })
+    if (starStepIds[c.id] === s.id) {
+      spawnCompletionStar(anchor, c.id)
+    }
     if (last || (!w.done && c.steps.every((st) => st === s || p.work[c.id + '/' + st.id]?.done))) {
       const missed = c.steps.filter((st) => st !== s).find((x) => !p.work[c.id + '/' + x.id]?.done)
       if (missed) {
-        go(c.id, missed.id)
+        go(c.id, missed.id, '', true)
         showMissing(true)
-      } else show('finish')
-    } else go(c.id, c.steps[idx + 1].id)
+      } else {
+        show('finish')
+      }
+    } else go(c.id, c.steps[idx + 1].id, '', true)
   }
-  const nav = (
+  const nav = embedded ? (
+    <>
+      <div className="navtitle">
+        <BookOpen size={19} />
+        {c.title} · 本课步骤
+        <button className="mobile" aria-label="关闭目录" onClick={() => show('')}>
+          <X />
+        </button>
+      </div>
+      <div className="timeline">
+        {c.steps.map((st, j) => (
+          <button
+            key={st.id}
+            aria-current={j === idx ? 'step' : undefined}
+            onClick={() => go(c.id, st.id)}
+          >
+            <i className={p.work[c.id + '/' + st.id]?.done ? 'done' : ''}>
+              {p.work[c.id + '/' + st.id]?.done && <Check size={11} strokeWidth={3} />}
+            </i>
+            {st.title}
+          </button>
+        ))}
+      </div>
+    </>
+  ) : (
     <>
       <div className="navtitle">
         <BookOpen size={19} />
@@ -143,6 +195,255 @@ export function BasicCourse({ initial }: { initial: Progress }) {
     resetUI((n) => n + 1)
     update({ values: s.initial })
     notify('')
+  }
+  const stageLabel = c.id === 'sets' ? '0～40 分' : c.id === 'quad' ? '40～60 分' : '60～80 分'
+  const lessonBody = (
+    <div key={key} className={'lesson step-pane' + (dir ? ' step-pane-' + dir : '')}>
+      <h2>
+        <span>{String(idx + 1).padStart(2, '0')}</span>
+        {s.title}
+      </h2>
+      <p>
+        <Text text={s.body} />
+      </p>
+      {s.task && (
+        <div className="tip">
+          <Lightbulb size={19} />
+          <div>
+            <strong>试一试</strong>
+            {s.task}
+          </div>
+        </div>
+      )}
+      {s.lab && (
+        <div className="lab" data-hero-model="true">
+          {s.lab !== 'recognize' && (
+            <button className="reset" onClick={reset} aria-label="重置图形">
+              <RotateCcw size={15} />
+              重置
+            </button>
+          )}
+          {s.lab === 'venn' || s.lab === 'union' ? (
+            <Venn
+              key={resetCount}
+              values={values}
+              change={(v) => {
+                update({ values: v })
+                notify('')
+              }}
+              mode={s.lab}
+              placements={s.placements}
+              success={s.success}
+              ready={ready}
+            />
+          ) : (
+            <Suspense fallback={<p>正在准备坐标系…</p>}>
+              <Graph kind={s.lab} v={values} change={(values) => update({ values })} />
+            </Suspense>
+          )}
+        </div>
+      )}
+      {s.derivation && (
+        <section className="derive">
+          {s.derivation.slice(0, w.revealed || 1).map(([hint, f], i) => (
+            <div key={i}>
+              <span>{i + 1}</span>
+              <div>
+                <Text text={hint} />
+                <Formula value={f} />
+              </div>
+            </div>
+          ))}
+          {(w.revealed || 1) < s.derivation.length && (
+            <button
+              className="outline"
+              onClick={() => {
+                update({ revealed: (w.revealed || 1) + 1 })
+                notify('')
+              }}
+            >
+              继续推导 <ChevronDown size={17} />
+            </button>
+          )}
+        </section>
+      )}
+      {s.quiz && (!s.derivation || (w.revealed || 1) >= s.derivation.length) && (
+        <QuizBox
+          quiz={s.quiz}
+          independent={!!s.independent}
+          courseId={c.id}
+          stage={c.id === 'sets' ? 0 : c.id === 'quad' ? 1 : 2}
+          w={w}
+          update={(x) => {
+            update(x)
+            notify('')
+          }}
+          review={() => go(c.id, s.quiz!.check.review, s.id)}
+        />
+      )}
+
+      {note && !ready && (
+        <p className="feedback warn" role="alert">
+          {note}
+        </p>
+      )}
+    </div>
+  )
+  const modalEl = (
+    <dialog
+      ref={modal}
+      onCancel={() => show('')}
+      onClick={(e) => {
+        if (e.target === modal.current) show('')
+      }}
+      className={dialog === 'menu' ? 'drawer' : ''}
+    >
+      <div>
+        <div className="sheet-handle" aria-hidden="true" />
+        {dialog === 'menu' ? (
+          nav
+        ) : (
+          <>
+            <button className="close" aria-label="关闭" onClick={() => show('')}>
+              <X size={20} />
+            </button>
+            {dialog === 'help' ? (
+              <>
+                <h2>使用帮助</h2>
+                <p>
+                  打开步骤目录，随时切换课程或回到某一步。拖不准数字时，先点数字再点目标区域。曲线上的点也可以用滑块控制。
+                </p>
+                <p>答错后可做一个小检查，回看讲解后点“返回原题”。独立练习不提供提示。</p>
+                <p>进度只保存在当前设备的这个浏览器和网址中。</p>
+                {document.querySelector('meta[name="shijie-local-server"]') && (
+                  <a className="outline" href="/phone" target="_blank" rel="noreferrer">
+                    <Smartphone size={18} />
+                    手机访问二维码
+                  </a>
+                )}
+              </>
+            ) : (
+              <>
+                <h2>
+                  {dialog === 'finish' ? (
+                    <>
+                      <CheckCircle2 color="#156b54" /> 本课已完成
+                    </>
+                  ) : (
+                    '学习进度'
+                  )}
+                </h2>
+                {(embedded ? [c] : courses).map((x, i) => (
+                  <button
+                    className="record"
+                    key={x.id}
+                    onClick={() =>
+                      go(
+                        x.id,
+                        x.steps.find((y) => !p.work[x.id + '/' + y.id]?.done)?.id || x.steps[0].id,
+                      )
+                    }
+                  >
+                    <CourseIcon n={embedded ? courses.findIndex((item) => item.id === x.id) : i} />
+                    {x.title}
+                    <small>
+                      {total(x.id)} / {x.steps.length} 步
+                    </small>
+                    <ChevronRight size={16} />
+                  </button>
+                ))}
+                <p>完成每步任务后，点“下一步”或“完成本课”记录进度。跳过的步骤可以随时补做。</p>
+                {embedded && dialog === 'finish' && onExit && (
+                  <button
+                    className="primary"
+                    style={{ width: '100%', marginTop: 12 }}
+                    onClick={() => {
+                      show('')
+                      onExit()
+                    }}
+                  >
+                    返回课程目录
+                  </button>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </dialog>
+  )
+  if (embedded) {
+    return (
+      <>
+        <article className="leaf focus basic-embedded">
+          <div className="embed-head" data-lesson-hero="true">
+            <div>
+              <div className="embed-kicker">{stageLabel} · 基础互动课</div>
+              <h1>{c.title}</h1>
+            </div>
+            <div className="embed-head-actions">
+              <button
+                className="embed-icon-btn"
+                aria-label="学习进度"
+                onClick={() => show('progress')}
+              >
+                <ChartNoAxesColumn size={17} />
+              </button>
+              <button
+                className="embed-icon-btn"
+                aria-label="使用帮助"
+                onClick={() => show('help')}
+              >
+                <CircleHelp size={17} />
+              </button>
+            </div>
+          </div>
+          <div className="embed-stepbar">
+            <button
+              className="menu embed-step-trigger"
+              data-action="steps-menu"
+              onClick={() => show('menu')}
+            >
+              <Menu size={16} />
+              步骤目录
+            </button>
+            <div className="meter">
+              <span>
+                第 <b>{idx + 1}</b> / {c.steps.length} 步
+              </span>
+              <div>
+                {c.steps.map((st, i) => (
+                  <i key={st.id} className={i === idx || p.work[c.id + '/' + st.id]?.done ? 'on' : ''} />
+                ))}
+              </div>
+            </div>
+          </div>
+          {missing && <div className="tip">最后一题已完成。还有没做完的步骤，从这里接着学吧。</div>}
+          {back && (
+            <button className="back" onClick={() => go(c.id, back)}>
+              <ArrowLeft size={17} />
+              返回原题
+            </button>
+          )}
+          {lessonBody}
+          <footer className="embed-footer">
+            <button className="prev" disabled={!idx} onClick={() => go(c.id, c.steps[idx - 1].id, '', true)}>
+              <ChevronLeft size={18} />
+              上一步
+            </button>
+            <button className="primary next" onClick={(e) => next(e.currentTarget)}>
+              {last ? '完成本课' : '下一步'}
+              <ArrowRight size={18} />
+            </button>
+          </footer>
+          <div className="saved-note">
+            <HardDrive size={14} />
+            {saved ? '进度已保存在本机' : '本机存储不可用，关闭页面后进度可能丢失'}
+          </div>
+        </article>
+        {modalEl}
+      </>
+    )
   }
   return (
     <>
@@ -200,101 +501,14 @@ export function BasicCourse({ initial }: { initial: Progress }) {
               返回原题
             </button>
           )}
-          <article key={key}>
-            <div className="lesson">
-              <h2>
-                <span>{String(idx + 1).padStart(2, '0')}</span>
-                {s.title}
-              </h2>
-              <p>
-                <Text text={s.body} />
-              </p>
-              {s.task && (
-                <div className="tip">
-                  <Lightbulb size={20} />
-                  <div>
-                    <strong>试一试</strong>
-                    {s.task}
-                  </div>
-                </div>
-              )}
-              {s.lab && (
-                <div className="lab">
-                  {s.lab !== 'recognize' && (
-                    <button className="reset" onClick={reset} aria-label="重置图形">
-                      <RotateCcw size={15} />
-                      重置
-                    </button>
-                  )}
-                  {s.lab === 'venn' || s.lab === 'union' ? (
-                    <Venn
-                      key={resetCount}
-                      values={values}
-                      change={(v) => {
-                        update({ values: v })
-                        notify('')
-                      }}
-                      mode={s.lab}
-                      placements={s.placements}
-                      success={s.success}
-                      ready={ready}
-                    />
-                  ) : (
-                    <Suspense fallback={<p>正在准备坐标系…</p>}>
-                      <Graph kind={s.lab} v={values} change={(values) => update({ values })} />
-                    </Suspense>
-                  )}
-                </div>
-              )}
-              {s.derivation && (
-                <section className="derive">
-                  {s.derivation.slice(0, w.revealed || 1).map(([hint, f], i) => (
-                    <div key={i}>
-                      <span>{i + 1}</span>
-                      <div>
-                        <Text text={hint} />
-                        <Formula value={f} />
-                      </div>
-                    </div>
-                  ))}
-                  {(w.revealed || 1) < s.derivation.length && (
-                    <button
-                      className="outline"
-                      onClick={() => {
-                        update({ revealed: (w.revealed || 1) + 1 })
-                        notify('')
-                      }}
-                    >
-                      继续推导 <ChevronDown size={17} />
-                    </button>
-                  )}
-                </section>
-              )}
-              {s.quiz && (!s.derivation || (w.revealed || 1) >= s.derivation.length) && (
-                <QuizBox
-                  quiz={s.quiz}
-                  independent={!!s.independent}
-                  w={w}
-                  update={(x) => {
-                    update(x)
-                    notify('')
-                  }}
-                  review={() => go(c.id, s.quiz!.check.review, s.id)}
-                />
-              )}
-
-              {note && !ready && (
-                <p className="feedback" role="alert">
-                  {note}
-                </p>
-              )}
-            </div>
+          <article>
+            {lessonBody}
             <footer>
-              <button className="prev" disabled={!idx} onClick={() => go(c.id, c.steps[idx - 1].id)}>
+              <button className="prev" disabled={!idx} onClick={() => go(c.id, c.steps[idx - 1].id, '', true)}>
                 <ChevronLeft size={18} />
                 上一步
               </button>
-              <button className="primary next" onClick={next}>
+              <button className="primary next" onClick={(e) => next(e.currentTarget)}>
                 {last ? '完成本课' : '下一步'}
                 <ArrowRight size={19} />
               </button>
@@ -303,74 +517,7 @@ export function BasicCourse({ initial }: { initial: Progress }) {
           {!saved && <p role="alert">浏览器存储不可用，关闭后进度可能丢失。</p>}
         </main>
       </div>
-      <dialog
-        ref={modal}
-        onCancel={() => show('')}
-        onClick={(e) => {
-          if (e.target === modal.current) show('')
-        }}
-        className={dialog === 'menu' ? 'drawer' : ''}
-      >
-        <div>
-          {dialog === 'menu' ? (
-            nav
-          ) : (
-            <>
-              <button className="close" aria-label="关闭" onClick={() => show('')}>
-                <X size={21} />
-              </button>
-              {dialog === 'help' ? (
-                <>
-                  <h2>使用帮助</h2>
-                  <p>
-                    打开课程目录，随时切换课程或回到某一步。拖不准数字时，先点数字再点目标区域。曲线上的点也可以用滑块控制。
-                  </p>
-                  <p>答错后可做一个小检查，回看讲解后点“返回原题”。独立练习不提供提示。</p>
-                  <p>进度只保存在当前设备的这个浏览器和网址中。</p>
-                  {document.querySelector('meta[name="shijie-local-server"]') && (
-                    <a className="outline" href="/phone" target="_blank" rel="noreferrer">
-                      <Smartphone size={18} />
-                      手机访问二维码
-                    </a>
-                  )}
-                </>
-              ) : (
-                <>
-                  <h2>
-                    {dialog === 'finish' ? (
-                      <>
-                        <CheckCircle2 color="#17755b" /> 本课已完成
-                      </>
-                    ) : (
-                      '学习进度'
-                    )}
-                  </h2>
-                  {courses.map((x, i) => (
-                    <button
-                      className="record"
-                      key={x.id}
-                      onClick={() =>
-                        go(
-                          x.id,
-                          x.steps.find((y) => !p.work[x.id + '/' + y.id]?.done)?.id || x.steps[0].id,
-                        )
-                      }
-                    >
-                      <CourseIcon n={i} />
-                      {x.title}
-                      <small>
-                        {total(x.id)} / {x.steps.length} 步
-                      </small>
-                      <ChevronRight size={16} />
-                    </button>
-                  ))}
-                  <p>完成每步任务后，点“下一步”或“完成本课”记录进度。跳过的步骤可以随时补做。</p>
-                </>
-              )}
-            </>
-          )}
-        </div>
-      </dialog>
+      {modalEl}
     </>
   )
 }

@@ -8,11 +8,11 @@
 
 面向 2027 新高考全国Ⅰ卷 · 0 → 120 分五段阶梯 · 免费 · 无广告 · 无需联网
 
-[![版本 v2027.5](https://img.shields.io/badge/版本-v2027.5-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
+[![版本 v2027.6](https://img.shields.io/badge/版本-v2027.6-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
 [![许可 MIT](https://img.shields.io/badge/许可-MIT-435db7)](LICENSE)
 ![纯离线可用](https://img.shields.io/badge/运行-纯离线可用-2e7d63)
 
-**[在线试用](https://nanfeng081.github.io/ShiJieMath/)** · **[下载安卓版](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-v2027.5.apk)** · **[下载离线 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-2027-National-I-Full.html)** · [v2027.5 升级亮点](#v20275-工程重构与多端升级亮点) · [用 AI 复刻到其他学科](#用-ai-复刻一本新教材)
+**[在线试用](https://nanfeng081.github.io/ShiJieMath/)** · **[下载安卓版](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.6/ShiJieMath-v2027.6.apk)** · **[下载离线 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.6/ShiJieMath-2027-National-I-Full.html)** · [v2027.6 升级亮点](#v20276-ui-与交互体验全面升级亮点) · [用 AI 复刻到其他学科](#用-ai-复刻一本新教材)
 
 <br>
 
@@ -29,10 +29,10 @@
 | | 方式 | 说明 |
 |---|---|---|
 | 🌐 | [在线网页版](https://nanfeng081.github.io/ShiJieMath/) | 不用下载，打开就学；苹果 iPhone/iPad 用 Safari「分享 → 添加到主屏幕」即可离线使用 |
-| 📱 | [安卓安装包 APK](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-v2027.5.apk) | 手机安装，断网可用，不需要任何权限 |
-| 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-2027-National-I-Full.html) | 电脑或手机下载后双击打开，断网可用 |
+| 📱 | [安卓安装包 APK](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.6/ShiJieMath-v2027.6.apk) | 手机安装，断网可用，不需要任何权限 |
+| 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.6/ShiJieMath-2027-National-I-Full.html) | 电脑或手机下载后双击打开，断网可用 |
 
-<sub>🍎 <b>苹果手机 / iPad</b>：无需额外安装包。在 Safari 打开在线网页版，点击「分享 → 添加到主屏幕」，首次联网看到「课程已缓存，可断网学习」提示后即可纯离线使用，详见 <a href="guides/offline-pages.md">Safari 主屏安装、离线与备份指南</a>。<br>🤖 <b>安卓手机</b>：首次安装需在系统里允许“安装未知来源应用”。v2027.5 延续原有正式签名，可直接覆盖升级并保留原有学习记录。</sub>
+<sub>🍎 <b>苹果手机 / iPad</b>：无需额外安装包。在 Safari 打开在线网页版，点击「分享 → 添加到主屏幕」，首次联网看到「课程已缓存，可断网学习」提示后即可纯离线使用，详见 <a href="guides/offline-pages.md">Safari 主屏安装、离线与备份指南</a>。<br>🤖 <b>安卓手机</b>：首次安装需在系统里允许“安装未知来源应用”。v2027.6 延续原有正式签名，可直接覆盖升级并保留原有学习记录。</sub>
 
 [学生试用指南](guides/student-trial.md) · [家教与教师试用建议](guides/tutor-notes.md) · [问题反馈模板](guides/feedback.md) · [Safari 主屏安装、离线和备份恢复](guides/offline-pages.md)
 
@@ -40,9 +40,9 @@
 
 | | 资源 | 说明 |
 |---|---|---|
-| 📦 | [Creator Kit](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJie-Creator-Kit.zip) | **推荐**：完整源码、Skills、示例和教程，一个包就够 |
-| 🧰 | [Dev Resources](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJie-Dev-Resources.zip) | 只要 Skills、工作流和校验脚本时下载（或直接浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） |
-| 📖 | [中文教程](creator/拾阶跨学科创作套件使用教程.md) | 在线阅读，四步上手（[下载 Markdown](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJie-Creator-Tutorial.md)） |
+| 📦 | [Creator Kit](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.6/ShiJie-Creator-Kit.zip) | **推荐**：完整源码、Skills、示例和教程，一个包就够 |
+| 🧰 | [Dev Resources](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.6/ShiJie-Dev-Resources.zip) | 只要 Skills、工作流和校验脚本时下载（或直接浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） |
+| 📖 | [中文教程](creator/拾阶跨学科创作套件使用教程.md) | 在线阅读，四步上手（[下载 Markdown](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.6/ShiJie-Creator-Tutorial.md)） |
 
 ---
 
@@ -82,6 +82,39 @@
 
 ---
 
+## v2027.6 UI 与交互体验全面升级亮点
+
+在保持 **免费、纯离线、零权限、零广告、教学内容与原有学习进度 100% 兼容** 的前提下，v2027.6 完成了全站视觉设计系统统一、全分段微动目录缩略图、共享元素转场以及新一轮源码模块化瘦身：
+
+### 1. 统一教材纸面 Design Tokens 与首页拾阶大卡
+- 建立全局 [`src/tokens.css`](src/tokens.css)，延续墨绿与暖白教材纸面风格，严格区分正确（墨绿）、错误（砖红）、提示（暖赭）、选中与禁用状态，按钮加入克制的按压缩放与自然回弹；
+- **首页「上次学到」拾阶大卡片**：右侧新增 5 级空间透视半透明阶梯与顶部浅金星星，按当前分段已完成课程比例逐级点亮，配合静止的暖金加粗向右箭头指引，不增加卡片高度；
+- **主页信息与标签治理**：首页助教框放大 1.3 倍、热词条增加右侧 24px 渐隐滑屏提示、全站 97 个目录真题标签统一为清爽单行胶囊；顶栏右上角新增「**小图动效**」快捷开关，仅关闭目录缩略图微动而不影响教学动画，震动保持独立设置并在零权限安卓 APK 中自动隐藏。
+
+### 2. 全分段 15fps 视口常驻数学微动缩略图（95 / 112 节）
+- 覆盖 0～40（21 节）、40～60（32 节）、60～80（17 节）、80～100（13 节）、100～120（12 节）全部有图章节，纯算术与纯纸笔迁移训练保持留白；
+- 共用单个 15fps 时钟与 `IntersectionObserver`，按课程 ID 错开相位避免机械同步；滑动期间自动暂停、停稳 150ms 后恢复，离屏、切后台或开启减弱动效时零后台消耗。
+
+### 3. 全站共享元素转场、章节切页动效与金星反馈
+- **共享元素分层转场**：优先采用原生 View Transition API，卡片背景展开、课程标题平移至 `h1`、首屏带模型的课程由卡片小模型直接放大落位到教学画布并无缝衔接互动模型，返回时反向收缩并保留目录滚动位置；无模型首屏课程自动走标题+容器两路转场，旧版 Android WebView 自动降级为多层共享 FLIP；
+- **章节内 190ms 方向切页**：点击「下一步 / 上一步」仅切换步骤正文并按方向轻滑入（`backwards` 结束后清零 `transform`，确保全屏查看不受限）；
+- **原理→真题随机对数金星**：首次从原理进入真题/应用时从按钮上方沿随机系数浅对数弧线飞出一颗金黄色小星星（660～780ms 淡出，重复浏览不反复触发）；
+- **老三课彻底融入主目录**：集合、二次函数图像、导数与切线在源码与界面上按课拆开，各自归属对应主页分段，步骤目录与进度面板仅展示本课自身内容，同时 100% 兼容原有 `IndexedDB 'v1'` 进度与独立链接。
+
+### 4. 新一轮源码模块化瘦身（延续 v2027.5 工程规范）
+
+| 核心模块 | 瘦身前后 | 拆分方式与工程收益 |
+|---|---:|---|
+| `src/CourseThumb.tsx` | **1,884 行 → 90 行**（减幅约 95%） | 按五段难度拆入 `src/thumbs/{shared,band0..band4}.tsx`，单段修改零干扰 |
+| `src/motion.ts` | **498 行 → 14 行**（减幅约 97%） | 拆分为偏好管理、对数金星、共享转场三模块 `src/motion/*` |
+| `src/content.ts` | **393 行 → 5 行**（减幅约 99%） | 老三课按课拆入 `src/basic/{sets,quad,diff}.ts`，彻底解耦 |
+| `src/Trial.tsx` | **276 行 → 160 行**（减幅约 42%） | 抽离 `CoverStairs.tsx`、`NormalChapter.tsx` 与 `catalogData.ts` 标签格式化 |
+
+---
+
+<details>
+<summary><b>v2027.5 历史工程重构与多端升级亮点</b></summary>
+
 ## v2027.5 工程重构与多端升级亮点
 
 这一版既让手机、平板、电脑更好用，也把底层源码彻底拆薄理顺——以后无论是自己维护，还是把仓库交给 AI 复刻新学科，读代码、改课程、做验算都更轻快。
@@ -109,6 +142,8 @@
 - **移动端底部弹出选课面板**：小屏选课、搜索与跨阶切换改为抽屉式面板，单手操作更顺手；
 - **跨学科在线体验与物理受力图修复**：物理《牛顿第二定律》与历史《商鞅变法》同步上线 GitHub Pages，并修复物理受力图在多屏宽下的箭头与标注防重叠问题；
 - **试用指南与纠错反馈模板**：补齐 [学生试用指南](guides/student-trial.md)、[家教与教师试用建议](guides/tutor-notes.md)、[问题反馈模板](guides/feedback.md)，以及 GitHub Issue 模板（[内容纠错](.github/ISSUE_TEMPLATE/content-correction.md) · [使用问题](.github/ISSUE_TEMPLATE/usage-problem.md)）。
+
+</details>
 
 ---
 

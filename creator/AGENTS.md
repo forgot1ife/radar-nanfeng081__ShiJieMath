@@ -1,4 +1,4 @@
-# AGENTS.md｜拾阶跨学科创作套件（v2027.5.0）· AI Agent 统一行动规范
+# AGENTS.md｜拾阶跨学科创作套件（v2027.6.0）· AI Agent 统一行动规范
 
 > 本文件面向 **Codex、Antigravity、Claude Code、Cursor、DeepSeek Harness** 及所有支持项目指令的 AI Agent。**不依赖任何平台的私有 Skill 加载机制**，按本文步骤执行即可带零基础用户从零做出纯离线跨学科学习软件。
 

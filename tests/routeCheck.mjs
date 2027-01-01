@@ -64,8 +64,8 @@ console.log('routes PASS',routes,all.length)
 await q('.bands button').nth(1).tap()
 for(const [id,action] of [['cone','展开侧面'],['parabola','向上开口'],['rate','End'],['reverse','4'],['wind','连起终点']]){
  await q('[data-item='+id+']').tap()
- if(action==='End')await q('input').press('End')
- else if(action==='4'){for(let j=0;j<3;j++)await q('input').press('ArrowRight')}
+ if(action==='End')await q('.basic input').press('End')
+ else if(action==='4'){for(let j=0;j<3;j++)await q('.basic input').press('ArrowRight')}
  else await p.getByRole('button',{name:action,exact:true}).tap()
  await p.waitForTimeout(220)
  await shot('check'+id)

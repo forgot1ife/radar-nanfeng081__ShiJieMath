@@ -21,6 +21,9 @@ const types = {
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
   '.ttf': 'font/ttf',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8',
 }
 const phone =
@@ -51,7 +54,7 @@ function handler(req, res) {
   }
   const filename = path === '/' ? 'index.html' : path.slice(1)
   if (
-    !/^(index\.html|THIRD_PARTY\.txt|(assets|fonts)\/[a-zA-Z0-9_.-]+\.(css|js|woff2?|ttf))$/.test(
+    !/^(index\.html|THIRD_PARTY\.txt|(assets|fonts)\/[a-zA-Z0-9_.-]+\.(css|js|woff2?|ttf|webp|png|svg))$/.test(
       filename,
     )
   ) {

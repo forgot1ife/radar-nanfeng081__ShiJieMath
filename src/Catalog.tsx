@@ -47,7 +47,7 @@ export function Catalog({basic,exp,Mark}:{basic:Basic,exp:Progress,Mark:()=>Reac
  ...models.slice(2).map(m=>exp.entries[m.id]?.result==='right'?'已答对':exp.entries[m.id]?.attempts?.length?'已提交':'待练习')]
  if(!exp.entries.recall?.attempts?.length)status[7]=!exp.due?'待解锁':exp.due>Date.now()?'等待中':'已开放'
  parts.forEach(([id,title,tip,stage],i)=>list.push({id,title,tip,stage,status:status[i],detail:tip,url:courseUrl('exp',id)}))
- if(import.meta.env.MODE==='pages'||import.meta.env.VITE_FULL_CATALOG==='1')return <Trial list={list} Mark={Mark}/>
+ if(import.meta.env.MODE==='pages'||import.meta.env.VITE_FULL_CATALOG==='1')return <Trial list={list} basic={basic} Mark={Mark}/>
  let last=''
  try{last=storage.getItem('math-last')||''}catch{}
  const recent=list.find(x=>x.id===last)

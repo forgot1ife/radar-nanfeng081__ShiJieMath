@@ -32,7 +32,7 @@ for asset in (root/'web').rglob('*'):
     if asset.is_file():
         audit(asset.relative_to(root).as_posix(),asset.read_bytes())
 
-apk = out/'ShiJieMath-v2027.5.apk'
+apk = out/f'ShiJieMath-v{version.removesuffix(".0")}.apk'
 if apk.exists():
     with ZipFile(apk) as application:
         if application.testzip() or application.read('assets/index.html') != html.read_bytes():

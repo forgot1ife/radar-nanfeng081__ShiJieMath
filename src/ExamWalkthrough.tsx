@@ -1,5 +1,5 @@
 import {Enlarge} from './Visual'
-import {useState,type ReactNode} from 'react'
+import {useRef,useState,type ReactNode} from 'react'
 import {Text} from './ui'
 import {MascotCard} from './Mascot'
 
@@ -236,7 +236,8 @@ export function ExamWalkthrough({
  steps,
  result,
  visual,
- summaryText='展开可视化原题讲解与解析'
+ summaryText='展开可视化原题讲解与解析',
+ onOpen
 }:{
  id:string
  exam:string
@@ -245,14 +246,16 @@ export function ExamWalkthrough({
  result:string
  visual?:ReactNode
  summaryText?:string
+ onOpen?:(summaryEl:HTMLElement|null)=>void
 }){
  const meta=examCards[id]
+ const summaryRef=useRef<HTMLElement>(null)
  const [cur,setCur]=useState(0)
  const [showAll,setAll]=useState(false)
  const [showFig,setFig]=useState(false)
  const total=steps.length
- return <details className="walkthrough">
-  <summary>{summaryText}</summary>
+ return <details className="walkthrough" onToggle={e=>{if(e.currentTarget.open)onOpen?.(summaryRef.current)}}>
+  <summary ref={summaryRef}>{summaryText}</summary>
   <div className="wt-body">
    <MascotCard id={id} size="large" mood="think" richText={meta?.tags?.[Math.min(cur,(meta.tags.length||1)-1)]?`这一步重点看：${meta.tags[Math.min(cur,meta.tags.length-1)]}`:steps[cur]||ask}/>
    <div className="wt-card">

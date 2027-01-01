@@ -1,0 +1,331 @@
+/* 拾阶数学 Design Tokens · 墨绿教材与暖白纸面设计系统
+ * 参考：Radix Colors 语义色阶、Material Design 3 Surface/State 层级、原生 CSS 轻量规范
+ */
+:root {
+  /* Typography */
+  --font-sans: 'PingFang SC', 'Microsoft YaHei UI', 'Noto Sans SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+  --text-xs: 12px;
+  --text-sm: 13.5px;
+  --text-base: 15px;
+  --text-md: 16px;
+  --text-lg: 19px;
+  --text-xl: 22px;
+  --text-2xl: 26px;
+
+  /* Paper & Surface Hierarchy (暖白教材纸面) */
+  --bg-canvas: #f5f4ee;
+  --bg-surface: #ffffff;
+  --bg-subtle: #eff1eb;
+  --bg-elevated: #fcfcf9;
+  --bg-hover: #eaece5;
+  --backdrop: rgba(16, 32, 27, 0.44);
+
+  /* Hairline Borders */
+  --border-subtle: #e5e8e1;
+  --border-default: #d4dbd3;
+  --border-strong: #b6c2b9;
+
+  /* Ink Text Hierarchy (WCAG AA/AAA) */
+  --ink-primary: #1a2e28;
+  --ink-secondary: #3f534d;
+  --ink-muted: #526660;
+
+  /* Brand Ink Green (墨绿主色) */
+  --brand-ink: #124d3e;
+  --brand-ink-deep: #0e3f32;
+  --brand-primary: #156651;
+  --brand-hover: #0f5240;
+  --brand-soft: #e6f2ec;
+  --brand-soft-hover: #d8ebe1;
+  --brand-border: #b6d8c9;
+  --brand-text: #115644;
+  --brand-on-dark: #ffffff;
+  --brand-on-dark-muted: #c8e7da;
+  --brand-bookmark-accent: #f3d68a;
+
+  /* Semantic States — 严格区分，禁止不同场景语义冲突 */
+  --state-correct-bg: #e7f4ed;
+  --state-correct-border: #87c5a9;
+  --state-correct-ink: #105542;
+  --state-correct-solid: #156b54;
+
+  --state-wrong-bg: #fdf1ef;
+  --state-wrong-border: #e6b5ae;
+  --state-wrong-ink: #992f26;
+  --state-wrong-solid: #b83a30;
+
+  --state-tip-bg: #fbf4e4;
+  --state-tip-border: #e7d3aa;
+  --state-tip-ink: #724710;
+  --state-tip-icon: #ad6d14;
+
+  --state-selected-bg: #e6f2ec;
+  --state-selected-border: #156651;
+  --state-selected-ink: #115644;
+
+  --state-disabled-bg: #f1f2ee;
+  --state-disabled-border: #e1e4de;
+  --state-disabled-ink: #7a8a85;
+
+  /* Focus */
+  --focus-ring: #2478a8;
+
+  /* Legacy alias compatibility */
+  --green: var(--brand-primary);
+  --line: var(--border-subtle);
+  --muted: var(--ink-muted);
+
+  /* Spacing (4px grid) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+
+  /* Radii */
+  --r-xs: 6px;
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 18px;
+  --r-sheet: 20px;
+  --r-pill: 999px;
+
+  /* Shadows — 仅两档克制轻影 */
+  --shadow-card: 0 1px 2px rgba(20, 42, 35, 0.04), 0 4px 12px rgba(20, 42, 35, 0.025);
+  --shadow-pop: 0 10px 28px rgba(18, 36, 30, 0.12);
+  --shadow-sheet: 0 -6px 28px rgba(18, 36, 30, 0.14);
+
+  /* Motion — 克制按压缩放与自然回弹 */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --t-press: 130ms;
+  --t-ui: 180ms;
+  --press-scale: 0.98;
+}
+
+/* 屏幕阅读器语义可见（不占视觉空间） */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* 统一微交互：轻按压缩放 + 自然回弹 */
+button:not(:disabled),
+a.cover,
+.paths a,
+.trial .catalog-group :is(a, button) {
+  transition:
+    transform var(--t-press) var(--ease-standard),
+    background-color var(--t-ui) var(--ease-standard),
+    border-color var(--t-ui) var(--ease-standard),
+    color var(--t-ui) var(--ease-standard),
+    box-shadow var(--t-ui) var(--ease-standard);
+}
+
+button:not(:disabled):active,
+.trial .catalog-group :is(a, button):active,
+.paths a:active {
+  transform: scale(var(--press-scale));
+}
+
+/* 不对可拖拽的画布点位与集合圆片施加按压缩放干扰 */
+.token:active,
+.point:active,
+.canvas .dot:active {
+  transform: translate(-50%, -50%);
+}
+
+/* 返回目录后定位微光：仅用外圈 box-shadow 轻闪，绝不改动背景色（保护大绿框永不变白） */
+.return-ring {
+  animation: return-card-ring 580ms cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes return-card-ring {
+  0% { box-shadow: 0 0 0 3px rgba(21, 102, 81, 0.36); }
+  100% { box-shadow: 0 0 0 0 rgba(21, 102, 81, 0); }
+}
+
+/* 章节内部上/下一步切换：190ms 轻快方向滑入（backwards 结束后自动移除 transform，避免影响内部 position:fixed 全屏层） */
+.step-pane-next {
+  animation: step-slide-next 190ms cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+.step-pane-prev {
+  animation: step-slide-prev 190ms cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+@keyframes step-slide-next {
+  from {
+    opacity: 0;
+    transform: translate3d(22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes step-slide-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-22px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+html,
+body {
+  overscroll-behavior-x: none;
+}
+
+/* 原生 View Transition API 共享元素分层编排（保留渐进增强样式） */
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
+}
+::view-transition-group(vt-header) {
+  z-index: 10;
+  animation-duration: 180ms;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-group(vt-card-bg) {
+  z-index: 2;
+  animation-duration: 310ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 10px 30px rgba(16, 42, 34, 0.12);
+}
+::view-transition-image-pair(vt-card-bg) {
+  isolation: auto;
+}
+::view-transition-old(vt-card-bg) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: left top;
+  animation: vt-fade-out 140ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+::view-transition-new(vt-card-bg) {
+  height: 100%;
+  width: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation: vt-fade-in 230ms 45ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+:root[data-vt-dir='exit']::view-transition-group(vt-card-bg) {
+  animation-duration: 270ms;
+}
+:root[data-vt-dir='exit']::view-transition-old(vt-card-bg) {
+  object-fit: none;
+  object-position: left top;
+  animation: vt-fade-out 130ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+}
+:root[data-vt-dir='exit']::view-transition-new(vt-card-bg) {
+  object-fit: cover;
+  object-position: left top;
+  animation: vt-fade-in 210ms 30ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
+}
+::view-transition-group(vt-title) {
+  z-index: 4;
+  animation-duration: 310ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-old(vt-title),
+::view-transition-new(vt-title) {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+::view-transition-group(vt-model) {
+  z-index: 5;
+  animation-duration: 330ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  border-radius: 12px;
+  overflow: hidden;
+}
+::view-transition-old(vt-model),
+::view-transition-new(vt-model) {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  object-position: center center;
+}
+::view-transition-group(vt-cta) {
+  z-index: 3;
+  animation-duration: 140ms;
+}
+::view-transition-old(vt-cta) {
+  animation: vt-fade-out 110ms ease-out both;
+}
+::view-transition-new(vt-cta) {
+  animation: vt-fade-in 180ms 80ms ease-out both;
+}
+@keyframes vt-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* 共享转场后正文内容轻柔显现（不阻挡标题与模型先落位） */
+.mod-body-reveal {
+  animation: mod-body-in 220ms 95ms cubic-bezier(0.05, 0.7, 0.1, 1) backwards;
+}
+@keyframes mod-body-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+/* 全局无障碍减弱动效支持（系统设置或用户手动开关） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active,
+  .trial .catalog-group :is(a, button):active,
+  .paths a:active {
+    transform: none !important;
+  }
+}
+
+:root[data-reduced-motion='true'] *,
+:root[data-reduced-motion='true'] *::before,
+:root[data-reduced-motion='true'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+:root[data-reduced-motion='true'] button:not(:disabled):active,
+:root[data-reduced-motion='true'] .trial .catalog-group :is(a, button):active,
+:root[data-reduced-motion='true'] .paths a:active {
+  transform: none !important;
+}

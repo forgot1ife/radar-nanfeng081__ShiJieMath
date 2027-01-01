@@ -1,4 +1,4 @@
-# CLAUDE.md｜拾阶跨学科创作套件（v2027.5.0）· Claude Code 入口指令
+# CLAUDE.md｜拾阶跨学科创作套件（v2027.6.0）· Claude Code 入口指令
 
 请严格遵循本目录根目录的 [AGENTS.md](./AGENTS.md) 全部规范与 7 步执行流水线。
 
