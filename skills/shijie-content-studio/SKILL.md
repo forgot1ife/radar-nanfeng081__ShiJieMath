@@ -126,6 +126,6 @@ description: >-
 ## 2027.6 设计规范与模块入口
 
 - **全局 Design Tokens**：`src/tokens.css` 统一管理墨绿与暖白纸面色阶、正确/错误/提示语义色、字号圆角间距、按压微缩反馈、章节内部方向切页动效（`.step-pane-next/prev`）与原生 View Transition API 共享转场样式。
-- **目录微动缩略图**：`src/CourseThumb.tsx` 作为统一入口，由 `src/thumbs/`（`clock.ts` 共享 15fps 视口+滚动暂停时钟 + `core.tsx` / `geometry.tsx` / `calculus.tsx` / `registry.ts`）按课程 ID 提供轻量矢量缩略图；无对应图形的课程自动隐藏缩略图框，不影响文科复用。
+- **目录微动缩略图**：`src/CourseThumb.tsx` 作为统一入口，由 `src/thumbs/`（`shared.tsx` 共享 15fps 视口+滚动暂停时钟 + `band0.tsx`～`band4.tsx` 分段图元）按课程 ID 提供轻量矢量缩略图；无对应图形的课程自动隐藏缩略图框，不影响文科复用。
 - **共享元素转场与动效偏好**：`src/motion.ts` 转发 `src/motion/`（`prefs.ts`、`transition.ts`、`star.ts`），支持首页右上角「小图动效」一键开关、系统 `prefers-reduced-motion` 自动遵循、零权限安卓 WebView 自动隐藏触觉开关，以及首屏模型标注 `data-hero-model="true"` 自动参与共享转场。
 - **首页「拾阶而上」大卡与原三课解耦**：`src/CoverStairs.tsx` 绘制透视阶梯与进度点亮星标；`src/basic/{sets,quad,diff}.ts` 与 `src/NormalChapter.tsx` 按单课拆分，内嵌模式下每课独立呈现步骤目录与进度。
