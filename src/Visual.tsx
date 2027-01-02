@@ -41,7 +41,7 @@ export function Enlarge({children,heading}:{children:ReactNode;heading?:string})
   return ()=>{for(const el of inert)el.removeAttribute('inert');document.body.style.overflow=prev;window.removeEventListener('keydown',key)}
  },[full])
  return <div ref={box} className={'visual-panel'+(full?' expanded':'')} role={full?'dialog':undefined} aria-modal={full||undefined} aria-label={full?'图示全屏':undefined}>
-  <div className="visual-bar">{heading&&<b>{heading}</b>}<button type="button" aria-expanded={full} onClick={()=>{if(box.current)box.current.scrollTop=0;set(!full)}}>{full?'退出全屏':'全屏查看'}</button></div>
+  <div className="visual-bar">{heading&&<b>{heading}</b>}<button type="button" aria-expanded={full} data-overlay-dismiss={full?'true':undefined} onClick={()=>{if(box.current)box.current.scrollTop=0;set(!full)}}>{full?'退出全屏':'全屏查看'}</button></div>
   {children}
  </div>
 }

@@ -113,6 +113,7 @@ export function CatalogPicker({ options, value, onChange }: {
     <button type="button" ref={trigger} className="catalog-picker-button" role="combobox"
       aria-label={`按目标选小组：${options[selected].label}`} aria-expanded={open} aria-controls={open ? id : undefined}
       aria-haspopup="listbox" aria-activedescendant={open && !mobile ? activeId : undefined}
+      data-overlay-dismiss={open && !mobile ? 'true' : undefined}
       onClick={() => open ? close() : show()} onKeyDown={keyboard}>
       <span>{options[selected].label}</span><ChevronDown size={18} aria-hidden="true" />
     </button>
@@ -124,7 +125,7 @@ export function CatalogPicker({ options, value, onChange }: {
           <div className="catalog-picker-handle" aria-hidden="true" />
           <div className="catalog-picker-heading">
             <h3 id={id + '-title'}>按目标选小组</h3>
-            <button type="button" aria-label="关闭目录选择" onClick={() => close()}><X size={20} /></button>
+            <button type="button" aria-label="关闭目录选择" data-dialog-close="true" onClick={() => close()}><X size={20} /></button>
           </div>
           {choices}
         </div>

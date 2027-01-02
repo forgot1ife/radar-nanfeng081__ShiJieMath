@@ -489,7 +489,7 @@ export default function Advanced({
           </a>
           <span className="tag">全国Ⅰ卷·2027</span>
           <div className="actions">
-            <a href={homeUrl}>
+            <a href={homeUrl} data-back-to-catalog="true">
               <BookOpen size={17} />
               课程目录
             </a>
@@ -562,7 +562,7 @@ export default function Advanced({
         }}
       >
         <div>
-          <button className="close" aria-label="关闭记录" onClick={() => dialog.current?.close()}>
+          <button className="close" aria-label="关闭记录" data-dialog-close="true" onClick={() => dialog.current?.close()}>
             <X />
           </button>
           <Report p={p} now={now} />

@@ -129,7 +129,7 @@ export function BasicCourse({
       <div className="navtitle">
         <BookOpen size={19} />
         {c.title} · 本课步骤
-        <button className="mobile" aria-label="关闭目录" onClick={() => show('')}>
+        <button className="mobile" aria-label="关闭目录" data-dialog-close="true" onClick={() => show('')}>
           <X />
         </button>
       </div>
@@ -153,7 +153,7 @@ export function BasicCourse({
       <div className="navtitle">
         <BookOpen size={19} />
         基础课与步骤
-        <button className="mobile" aria-label="关闭目录" onClick={() => show('')}>
+        <button className="mobile" aria-label="关闭目录" data-dialog-close="true" onClick={() => show('')}>
           <X />
         </button>
       </div>
@@ -293,6 +293,7 @@ export function BasicCourse({
     <dialog
       ref={modal}
       onCancel={() => show('')}
+      onClose={() => show('')}
       onClick={(e) => {
         if (e.target === modal.current) show('')
       }}
@@ -304,7 +305,7 @@ export function BasicCourse({
           nav
         ) : (
           <>
-            <button className="close" aria-label="关闭" onClick={() => show('')}>
+            <button className="close" aria-label="关闭" data-dialog-close="true" onClick={() => show('')}>
               <X size={20} />
             </button>
             {dialog === 'help' ? (
@@ -455,7 +456,7 @@ export function BasicCourse({
           </div>
           <span className="tag">全国Ⅰ卷·2027</span>
           <div className="actions">
-            <a href={homeUrl} className="exp-link">
+            <a href={homeUrl} className="exp-link" data-back-to-catalog="true">
               课程目录
             </a>
             <button onClick={() => show('progress')}>

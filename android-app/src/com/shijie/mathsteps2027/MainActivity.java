@@ -141,30 +141,47 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void handleExitBack() {
+        long now = System.currentTimeMillis();
+        if (now - lastBackTime < 2000) {
+            finish();
+        } else {
+            lastBackTime = now;
+            Toast.makeText(MainActivity.this, "再按一次退出拾阶数学", Toast.LENGTH_SHORT).show();
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (webView == null) {
             super.onBackPressed();
             return;
         }
-        String js = "(function(){var b=document.querySelector('.visual-panel.expanded .visual-bar button')||document.querySelector('.trial header button');if(b){b.click();return 'lesson';}if(location.hash&&location.hash!=='#home'){location.hash='#home';return 'hash';}return 'home';})()";
+        String js = "(function(){"
+            + "var ds=document.querySelectorAll('dialog[open]');"
+            + "if(ds.length){var d=ds[ds.length-1];var c=d.querySelector('[data-dialog-close]');if(c){c.click();}else{d.close();}return 'overlay';}"
+            + "var o=document.querySelector('[data-overlay-dismiss=\"true\"],.visual-panel.expanded .visual-bar button');"
+            + "if(o){o.click();return 'overlay';}"
+            + "var b=document.querySelector('[data-back-to-catalog=\"true\"]');"
+            + "if(b){b.click();return 'lesson';}"
+            + "if(location.hash&&location.hash!=='#home'){location.replace('#home');return 'hash';}"
+            + "return 'home';"
+            + "})()";
         webView.evaluateJavascript(js, new ValueCallback<String>() {
             @Override
             public void onReceiveValue(String value) {
-                if (value != null && (value.contains("lesson") || value.contains("hash"))) {
+                if (value != null && (value.contains("overlay") || value.contains("lesson") || value.contains("hash"))) {
+                    return;
+                }
+                if (value != null && value.contains("home")) {
+                    handleExitBack();
                     return;
                 }
                 if (webView.canGoBack()) {
                     webView.goBack();
                     return;
                 }
-                long now = System.currentTimeMillis();
-                if (now - lastBackTime < 2000) {
-                    finish();
-                } else {
-                    lastBackTime = now;
-                    Toast.makeText(MainActivity.this, "再按一次退出拾阶数学", Toast.LENGTH_SHORT).show();
-                }
+                handleExitBack();
             }
         });
     }

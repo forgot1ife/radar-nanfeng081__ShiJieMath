@@ -78,7 +78,7 @@ export function Trial({list,basic,Mark}:{list:Link[];basic?:BasicProgress;Mark:(
  const choose=(n:number,id='')=>{if(at!==n){apply(0);setPath(-1)}
   select(n);open(id);if(id)remember(id);try{if(id)storage.setItem('foundation-last',id);storage.setItem('trial-stage',String(n))}catch{}window.scrollTo({top:0,behavior:'instant' as ScrollBehavior})}
  const openWithTransition=(n:number,id:string,sourceEl?:HTMLElement|null,fromKind:'cover'|'card'='card')=>{
-  if(active){choose(n,id);return}
+  if(active){originRef.current={kind:'card',id};choose(n,id);return}
   scrollYRef.current=window.scrollY;originRef.current={kind:fromKind,id}
   runContainerTransform({direction:'enter',lessonId:id,sourceEl,fromKind,commit:()=>{choose(n,id)}})
  }
@@ -88,7 +88,7 @@ export function Trial({list,basic,Mark}:{list:Link[];basic?:BasicProgress;Mark:(
    direction:'exit',lessonId:origin.id,fromKind:origin.kind,commit:()=>{open('')},
    afterCommit:()=>{
     window.scrollTo({top:savedY,behavior:'instant' as ScrollBehavior})
-    return (origin.kind==='cover'?document.querySelector('.trial .cover'):document.querySelector(`[data-item="${origin.id}"]`)) as HTMLElement|null
+    return (origin.kind==='cover'?document.querySelector('.trial .cover'):document.querySelector(`[data-item="${origin.id}"]`)||document.querySelector('.trial .cover')) as HTMLElement|null
    }
   })
  }
@@ -114,7 +114,7 @@ export function Trial({list,basic,Mark}:{list:Link[];basic?:BasicProgress;Mark:(
   const ok=qClean.split(/\s+/).every(tok=>tok==='指数对数'?(hay.includes('指数')||hay.includes('对数')):hay.includes(tok))
   return ok?{id,stage,name,sub}:null
  }).filter(Boolean) as {id:string;stage:number;name:string;sub:string}[])):[]
- return <div className={active?'trial in-lesson':'trial'}><header><div className="top wrap"><div className="brand"><Mark/>拾阶数学</div>{active?<button onClick={backToCatalog}><ArrowLeft size={16}/>课程目录</button>:<div className="top-right-tools"><button type="button" className={'thumb-toggle-btn'+(thumbMotionOn?' is-on':'')} aria-pressed={thumbMotionOn} aria-label={thumbMotionOn?'小图动效，点击关闭':'小图动效，点击开启'} onClick={()=>{const v=!thumbMotionOn;setThumbMotionOn(v);setThumbMotionEnabled(v)}}>{thumbMotionOn?<Sparkles size={13}/>:<PauseCircle size={13}/>}<span>小图动效</span></button><small className="region-badge">全国Ⅰ卷·2027</small></div>}</div></header>
+ return <div className={active?'trial in-lesson':'trial'}><header><div className="top wrap"><div className="brand"><Mark/>拾阶数学</div>{active?<button type="button" data-back-to-catalog="true" onClick={backToCatalog}><ArrowLeft size={16}/>课程目录</button>:<div className="top-right-tools"><button type="button" className={'thumb-toggle-btn'+(thumbMotionOn?' is-on':'')} aria-pressed={thumbMotionOn} aria-label={thumbMotionOn?'小图动效，点击关闭':'小图动效，点击开启'} onClick={()=>{const v=!thumbMotionOn;setThumbMotionOn(v);setThumbMotionEnabled(v)}}>{thumbMotionOn?<Sparkles size={13}/>:<PauseCircle size={13}/>}<span>小图动效</span></button><small className="region-badge">全国Ⅰ卷·2027</small></div>}</div></header>
  <main>
  {basicIds.has(active)?<BasicCourse initial={{...basicState,course:active}} embedded onExit={backToCatalog} onProgress={setBasicState}/>:foundations[active]?<Foundation key={active} id={active} link={link} exit={backToCatalog}/>:active==='normal'?<NormalChapter link={link}/>:units[active]&&!m?<Focus key={active} id={active} link={link} lab={active==='area'?<Live id="area"/>:null}/>:m?<article className="leaf focus mod-leaf"><div className="mod-head" data-lesson-hero="true"><h1>{m[0]}</h1><small>{titles[at]} 分 · <span className="exam-ref">{m[2]}</span></small></div><div className="mod-body-reveal"><MascotCard id={active} stage={at} size="chibi" mood="idle" text={m[3]}/></div><div className="mod-stage"><Enlarge heading={m[1]}><Live id={active as Model}/></Enlarge></div><div className="mod-body-reveal"><ExamWalkthrough id={active} exam={m[2]} ask={m[3]} steps={[m[4]]} result="可结合上方互动图重新拖动验证每一步条件。" summaryText="回到高考 · 可视化原题讲解" onOpen={summaryEl=>spawnCompletionStar(summaryEl,active)}/>{active==='ellipse'&&<button className="jump branch" onClick={e=>link('focus26',e.currentTarget,'card')}>2026 首问 · 自己写方程 →</button>}{active==='wave'&&<button className="jump" onClick={e=>link('trig',e.currentTarget,'card')}>← 回看特殊角</button>}{active==='wave'&&<button className="jump branch" onClick={e=>link('even',e.currentTarget,'card')}>进阶 · 根据对称性找相位 →</button>}</div></article>:<>
  <h1 className="sr-only">拾阶数学 · 2027 新高考全国Ⅰ卷课程目录</h1>
