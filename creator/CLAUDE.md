@@ -1,4 +1,4 @@
-# CLAUDE.md｜拾阶跨学科创作套件（v2027.6.0）· Claude Code 入口指令
+# CLAUDE.md｜拾阶跨学科创作套件（v2027.6.1）· Claude Code 入口指令
 
 请严格遵循本目录根目录的 [AGENTS.md](./AGENTS.md) 全部规范与 7 步执行流水线。
 
@@ -14,3 +14,7 @@
 路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
 
 `node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。
+
+## 2027.6.1 UI 与动效规范
+
+默认遵循 `src/tokens.css` + `src/lesson-ui.css`（16/24/32px 图标、≥44px 热区、4/8px 间距、同心圆角、去框套框、纯色无网格图底）、`src/SlidingTabs.tsx`（双层 `clip-path` 等宽轻回弹胶囊滑块）、独立 `scale` 按压分档（列表项不缩放）与 2 行 Q 版助教「开口说」排版；不引入大立绘，严禁强行放大异画风缩略图做转场。

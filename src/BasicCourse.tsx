@@ -378,8 +378,8 @@ export function BasicCourse({
         <article className="leaf focus basic-embedded">
           <div className="embed-head" data-lesson-hero="true">
             <div>
-              <div className="embed-kicker">{stageLabel} · 基础互动课</div>
               <h1>{c.title}</h1>
+              <div className="embed-kicker">{stageLabel} · 基础互动课</div>
             </div>
             <div className="embed-head-actions">
               <button

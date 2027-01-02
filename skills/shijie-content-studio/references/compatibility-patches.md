@@ -1,4 +1,4 @@
-# 主仓已内置的工程修复与通用教学能力清单（v2027.5.0）
+# 主仓已内置的工程修复与通用教学能力清单（v2027.6.1）
 
 本仓库 `main` 分支已完整内置以下 **跨学科兼容基础（5+1）**、**工程化修复** 与 **5 项通用教学能力**，在 100% 兼容原版高中数学 70 节基础课、27 节进阶课与全部 3D/SVG 互动的同时，支持零补丁直接改造成物理、化学、历史、政治、地理等任意学科。
 
@@ -37,3 +37,9 @@
 路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
 
 `node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。
+
+## 2027.6.1 UI 设计规范、动效体系与模块瘦身
+
+- **全站统一纸面视觉与纯色画布**：`src/tokens.css`、`src/lesson-ui.css` 与 `src/live-unified.css` 统一 16/24/32px 图标档位、≥44px 触控热区、4/8px 间距、同心圆角、大标题顶置、去框套框及纯色 `#f3f6f2` 无网格互动图底；零 `:has()` 选择器兼容旧版 Android WebView。
+- **零依赖双层 `clip-path` 胶囊滑块与独立 `scale` 按压回弹**：`src/SlidingTabs.tsx` 负责分段与步骤导航（等宽平推 + 按距离自适应轻回弹、胶囊内恒纯白字/外恒深青字、`offsetLeft / offsetWidth` 防缩放偏移、`role="tablist"` 键盘方向键与减弱动效降级）；全站按键改用独立 CSS `scale` 分档回弹（按钮 `0.965`、大卡 `0.985`，目录列表项不缩放防滑屏闪缩）。
+- **2 行 Q 版助教与零白屏转场**：移除 4 张大立绘统一使用 42×42px Q 版头像左浮「开口说」排版（`display: flow-root`）；`src/motion/transition.ts` 采用真实页面 `clip-path` 展开与同步目录半透明收缩（零重影、零白屏）；`src/ExamWalkthrough.tsx` 抽离静态原题配置至 `src/examCards.tsx` 并自动隐藏单步无效导航栏与装饰徽标。

@@ -15,7 +15,7 @@
   /* Paper & Surface Hierarchy (暖白教材纸面) */
   --bg-canvas: #f5f4ee;
   --bg-surface: #ffffff;
-  --bg-subtle: #eff1eb;
+  --bg-subtle: #f3f6f2;
   --bg-elevated: #fcfcf9;
   --bg-hover: #eaece5;
   --backdrop: rgba(16, 32, 27, 0.44);
@@ -96,11 +96,15 @@
   --shadow-pop: 0 10px 28px rgba(18, 36, 30, 0.12);
   --shadow-sheet: 0 -6px 28px rgba(18, 36, 30, 0.14);
 
-  /* Motion — 克制按压缩放与自然回弹 */
+  /* Motion — 克制按压缩放与轻脆物理回弹（参考 Emil Kowalski Design Engineering & DawnUI MIT） */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-spring: cubic-bezier(0.34, 1.48, 0.64, 1);
   --t-press: 130ms;
+  --t-press-in: 90ms;
+  --t-press-out: 240ms;
   --t-ui: 180ms;
-  --press-scale: 0.98;
+  --press-scale: 0.965;
 }
 
 /* 屏幕阅读器语义可见（不占视觉空间） */
@@ -116,39 +120,87 @@
   border: 0;
 }
 
-/* 统一微交互：轻按压缩放 + 自然回弹 */
+/* 统一微交互：独立 CSS scale 属性实现轻按压缩放（90ms）+ 轻微物理回弹（240ms），不与 translate3d/转场互斥；列表项不加缩放避免滑动闪烁 */
 button:not(:disabled),
 a.cover,
-.paths a,
-.trial .catalog-group :is(a, button) {
+.paths a {
+  scale: 1;
   transition:
-    transform var(--t-press) var(--ease-standard),
-    background-color var(--t-ui) var(--ease-standard),
-    border-color var(--t-ui) var(--ease-standard),
-    color var(--t-ui) var(--ease-standard),
-    box-shadow var(--t-ui) var(--ease-standard);
+    scale var(--t-press-out) var(--ease-spring),
+    background-color var(--t-ui) var(--ease-out),
+    border-color var(--t-ui) var(--ease-out),
+    color var(--t-ui) var(--ease-out),
+    box-shadow var(--t-ui) var(--ease-out);
+}
+.trial .catalog-group :is(a, button) {
+  scale: 1;
+  transition:
+    background-color var(--t-ui) var(--ease-out),
+    border-color var(--t-ui) var(--ease-out),
+    color var(--t-ui) var(--ease-out);
 }
 
 button:not(:disabled):active,
-.trial .catalog-group :is(a, button):active,
 .paths a:active {
-  transform: scale(var(--press-scale));
+  scale: var(--press-scale);
+  transition-duration: var(--t-press-in), var(--t-ui), var(--t-ui), var(--t-ui), var(--t-ui);
+  transition-timing-function: var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out), var(--ease-out);
+}
+
+/* 大卡片按尺寸分档缩放（0.985 更稳重）；目录列表项仅用底色反馈，防止移动端滑动目录时卡片闪缩 */
+button.cover:not(:disabled):active,
+a.cover:active {
+  scale: 0.985;
+}
+.trial .catalog-group :is(a, button):active {
+  scale: 1;
+  background: var(--bg-hover);
+}
+
+/* 零依赖双层 clip-path 胶囊滑块轨道（等宽滑行不拉长绿块 + 胶囊内恒白字/胶囊外恒深字） */
+.has-sliding-pill {
+  position: relative;
+  isolation: isolate;
+  contain: layout paint;
+}
+.has-sliding-pill > button {
+  position: relative;
+  z-index: 1;
+}
+.has-sliding-pill > button:not(:disabled):active {
+  scale: 1;
+}
+.has-sliding-pill > .sliding-pill-overlay {
+  position: absolute;
+  inset: 0;
+  display: inherit;
+  grid-template-columns: inherit;
+  gap: inherit;
+  padding: inherit;
+  box-sizing: border-box;
+  background: var(--brand-primary);
+  color: var(--brand-on-dark);
+  pointer-events: none;
+  user-select: none;
+  z-index: 2;
+  opacity: 0;
+  will-change: clip-path;
+}
+.has-sliding-pill > .sliding-pill-overlay > .sliding-pill-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 不对可拖拽的画布点位与集合圆片施加按压缩放干扰 */
 .token:active,
 .point:active,
 .canvas .dot:active {
+  scale: 1;
   transform: translate(-50%, -50%);
-}
-
-/* 返回目录后定位微光：仅用外圈 box-shadow 轻闪，绝不改动背景色（保护大绿框永不变白） */
-.return-ring {
-  animation: return-card-ring 580ms cubic-bezier(0.2, 0, 0, 1);
-}
-@keyframes return-card-ring {
-  0% { box-shadow: 0 0 0 3px rgba(21, 102, 81, 0.36); }
-  100% { box-shadow: 0 0 0 0 rgba(21, 102, 81, 0); }
 }
 
 /* 章节内部上/下一步切换：190ms 轻快方向滑入（backwards 结束后自动移除 transform，避免影响内部 position:fixed 全屏层） */
@@ -184,119 +236,11 @@ body {
   overscroll-behavior-x: none;
 }
 
-/* 原生 View Transition API 共享元素分层编排（保留渐进增强样式） */
-::view-transition,
-::view-transition-group(*),
-::view-transition-image-pair(*),
-::view-transition-old(*),
-::view-transition-new(*) {
-  pointer-events: none;
-}
-::view-transition-group(vt-header) {
+.return-surface {
+  position: fixed;
   z-index: 10;
-  animation-duration: 180ms;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 240ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-::view-transition-group(vt-card-bg) {
-  z-index: 2;
-  animation-duration: 310ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 10px 30px rgba(16, 42, 34, 0.12);
-}
-::view-transition-image-pair(vt-card-bg) {
-  isolation: auto;
-}
-::view-transition-old(vt-card-bg) {
-  height: 100%;
-  width: 100%;
-  object-fit: cover;
-  object-position: left top;
-  animation: vt-fade-out 140ms cubic-bezier(0.2, 0, 0, 1) both;
-}
-::view-transition-new(vt-card-bg) {
-  height: 100%;
-  width: 100%;
-  object-fit: none;
-  object-position: left top;
-  animation: vt-fade-in 230ms 45ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
-}
-:root[data-vt-dir='exit']::view-transition-group(vt-card-bg) {
-  animation-duration: 270ms;
-}
-:root[data-vt-dir='exit']::view-transition-old(vt-card-bg) {
-  object-fit: none;
-  object-position: left top;
-  animation: vt-fade-out 130ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
-}
-:root[data-vt-dir='exit']::view-transition-new(vt-card-bg) {
-  object-fit: cover;
-  object-position: left top;
-  animation: vt-fade-in 210ms 30ms cubic-bezier(0.05, 0.7, 0.1, 1) both;
-}
-::view-transition-group(vt-title) {
-  z-index: 4;
-  animation-duration: 310ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-}
-::view-transition-old(vt-title),
-::view-transition-new(vt-title) {
-  height: 100%;
-  width: 100%;
-  object-fit: contain;
-  object-position: left center;
-}
-::view-transition-group(vt-model) {
-  z-index: 5;
-  animation-duration: 330ms;
-  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  border-radius: 12px;
-  overflow: hidden;
-}
-::view-transition-old(vt-model),
-::view-transition-new(vt-model) {
-  height: 100%;
-  width: 100%;
-  object-fit: contain;
-  object-position: center center;
-}
-::view-transition-group(vt-cta) {
-  z-index: 3;
-  animation-duration: 140ms;
-}
-::view-transition-old(vt-cta) {
-  animation: vt-fade-out 110ms ease-out both;
-}
-::view-transition-new(vt-cta) {
-  animation: vt-fade-in 180ms 80ms ease-out both;
-}
-@keyframes vt-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-@keyframes vt-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-/* 共享转场后正文内容轻柔显现（不阻挡标题与模型先落位） */
-.mod-body-reveal {
-  animation: mod-body-in 220ms 95ms cubic-bezier(0.05, 0.7, 0.1, 1) backwards;
-}
-@keyframes mod-body-in {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* 全局无障碍减弱动效支持（系统设置或用户手动开关） */
@@ -310,8 +254,10 @@ body {
     scroll-behavior: auto !important;
   }
   button:not(:disabled):active,
+  a.cover:active,
   .trial .catalog-group :is(a, button):active,
   .paths a:active {
+    scale: 1 !important;
     transform: none !important;
   }
 }
@@ -325,7 +271,9 @@ body {
   scroll-behavior: auto !important;
 }
 :root[data-reduced-motion='true'] button:not(:disabled):active,
+:root[data-reduced-motion='true'] a.cover:active,
 :root[data-reduced-motion='true'] .trial .catalog-group :is(a, button):active,
 :root[data-reduced-motion='true'] .paths a:active {
+  scale: 1 !important;
   transform: none !important;
 }

@@ -47,7 +47,7 @@ const modelNames = [...liveSource.match(/export type Model=([^\r\n]+)/)[1].match
 const assetRefs = [...liveSource.matchAll(/^import \w+ from '([^']+)\?raw'/gm)].map(match => resolve('src',match[1]))
 for(const path of assetRefs) require(existsSync(path), '本地互动模型资源缺失')
 for(const name of ['dragon','fish','hakimi','claude']) {
-  for(const pose of ['chibi','chibi-happy','chibi-sad','chibi-think','full']) {
+  for(const pose of ['chibi','chibi-happy','chibi-sad','chibi-think']) {
     require(existsSync(`src/assets/mascot/${name}-${pose}.webp`), `助教素材缺失 ${name}-${pose}`)
   }
 }

@@ -1,19 +1,15 @@
-import hakimiFull from './assets/mascot/hakimi-full.webp'
 import hakimiChibi from './assets/mascot/hakimi-chibi.webp'
 import hakimiHappy from './assets/mascot/hakimi-chibi-happy.webp'
 import hakimiSad from './assets/mascot/hakimi-chibi-sad.webp'
 import hakimiThink from './assets/mascot/hakimi-chibi-think.webp'
-import fishFull from './assets/mascot/fish-full.webp'
 import fishChibi from './assets/mascot/fish-chibi.webp'
 import fishHappy from './assets/mascot/fish-chibi-happy.webp'
 import fishSad from './assets/mascot/fish-chibi-sad.webp'
 import fishThink from './assets/mascot/fish-chibi-think.webp'
-import claudeFull from './assets/mascot/claude-full.webp'
 import claudeChibi from './assets/mascot/claude-chibi.webp'
 import claudeHappy from './assets/mascot/claude-chibi-happy.webp'
 import claudeSad from './assets/mascot/claude-chibi-sad.webp'
 import claudeThink from './assets/mascot/claude-chibi-think.webp'
-import dragonFull from './assets/mascot/dragon-full.webp'
 import dragonChibi from './assets/mascot/dragon-chibi.webp'
 import dragonHappy from './assets/mascot/dragon-chibi-happy.webp'
 import dragonSad from './assets/mascot/dragon-chibi-sad.webp'
@@ -24,7 +20,6 @@ export type Mood='idle'|'happy'|'sad'|'think'
 
 type PersonaInfo={
  name:string
- full:string
  faces:Record<Mood,string>
  hintLead:string
 }
@@ -32,25 +27,21 @@ type PersonaInfo={
 export const personas:Record<PersonaId,PersonaInfo>={
  hakimi:{
   name:'哈基米',
-  full:hakimiFull,
   faces:{idle:hakimiChibi,happy:hakimiHappy,sad:hakimiSad,think:hakimiThink},
   hintLead:'看这里呀：'
  },
  fish:{
   name:'大肥鱼',
-  full:fishFull,
   faces:{idle:fishChibi,happy:fishHappy,sad:fishSad,think:fishThink},
   hintLead:'提示来啦：'
  },
  claude:{
   name:'Claude',
-  full:claudeFull,
   faces:{idle:claudeChibi,happy:claudeHappy,sad:claudeSad,think:claudeThink},
   hintLead:'关键一步：'
  },
  gpt:{
   name:'GPT',
-  full:dragonFull,
   faces:{idle:dragonChibi,happy:dragonHappy,sad:dragonSad,think:dragonThink},
   hintLead:'抓核心：'
  }

@@ -19,6 +19,8 @@
    - **KaTeX**（数学公式离线排版渲染）：MIT License
    - **Lucide Icons**：ISC License
    - **Vite**：MIT License
+   - **DawnUI（微交互参考）**：`https://github.com/csuyincs-creator/dawnui`（MIT License，分段滑块与触感回弹动效参考）
+   - **Emil Kowalski Design Engineering Skills（动效规范参考）**：`https://github.com/emilkowalski/skills`（MIT License，双层 `clip-path: inset()` 胶囊滑块白字同步、非对称按压回弹与无障碍减弱动效规范）
 
 4. **教学内容与配图声明**
    - 本项目不包含任何出版社教材原件扫描件或商业教辅 PDF；涉及的高考真题仅作公益教学思路拆解与自测练习使用。

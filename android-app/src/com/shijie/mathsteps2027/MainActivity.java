@@ -70,6 +70,12 @@ public class MainActivity extends Activity {
             }
         }
     }
+    private static final String INDEX = "file:///android_asset/index.html";
+
+    private static boolean trusted(String url) {
+        return INDEX.equals(url) || (url != null && url.startsWith(INDEX + "#"));
+    }
+
     private long lastBackTime = 0;
 
     @SuppressLint({"SetJavaScriptEnabled", "Deprecation"})
@@ -86,9 +92,10 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
-        s.setAllowFileAccess(true);
-        s.setAllowContentAccess(true);
-        s.setAllowFileAccessFromFileURLs(true);
+        s.setAllowFileAccess(false); // android_asset remains accessible
+        s.setAllowContentAccess(false);
+        s.setBlockNetworkLoads(true);
+        s.setAllowFileAccessFromFileURLs(false);
         s.setAllowUniversalAccessFromFileURLs(false);
         s.setUserAgentString(s.getUserAgentString() + " ShiJieOffline/1");
         s.setUseWideViewPort(true);
@@ -107,11 +114,14 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
-                if (url.startsWith("file://")) {
-                    return false;
-                }
-                return true;
+                if (request.isForMainFrame()) return !trusted(url);
+                return !"about:srcdoc".equals(url) && !"about:blank".equals(url);
             }
+
+            @Override public void onPageStarted(WebView view, String url, android.graphics.Bitmap icon) {
+                if (!trusted(url)) view.stopLoading();
+            }
+
         });
 
         setContentView(webView);

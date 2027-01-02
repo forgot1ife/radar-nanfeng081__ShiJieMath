@@ -33,10 +33,10 @@
 .trial header .region-badge {
   font-size: var(--text-xs);
   color: var(--ink-muted);
-  background: var(--bg-subtle);
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  font-weight: 550;
+  background: transparent;
+  padding: 2px 2px;
+  border-radius: 0;
+  font-weight: 500;
   white-space: nowrap;
 }
 .trial header .top-right-tools {
@@ -179,38 +179,43 @@
   filter: drop-shadow(0 1px 4px rgba(10, 36, 28, 0.28));
 }
 
-/* 5 阶段紧凑分段条（单行 5 格，无彩虹装饰色） */
+/* 5 阶段紧凑分段条（单行 5 格 + 双层 clip-path 胶囊滑块，无彩虹装饰色） */
 .trial .bands {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   margin-top: 10px;
-  padding: 3px;
+  padding: 4px;
   background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r-md);
 }
-.trial .bands button {
+.trial .bands button,
+.trial .bands > .sliding-pill-overlay > .sliding-pill-label {
   min-width: 0;
   min-height: 38px;
   padding: 0 2px;
   font-size: var(--text-xs);
   font-weight: 600;
-  color: var(--ink-secondary);
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--r-sm);
   font-variant-numeric: tabular-nums;
 }
-.trial .bands button:hover {
-  background: rgba(255, 255, 255, 0.7);
-  color: var(--ink-primary);
+.trial .bands button {
+  color: var(--ink-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--r-sm);
 }
-.trial .bands button[aria-pressed='true'] {
-  background: var(--brand-primary);
-  color: var(--brand-on-dark);
-  border-color: var(--brand-primary);
-  box-shadow: 0 1px 2px rgba(15, 82, 64, 0.16);
+@media (hover: hover) and (pointer: fine) {
+  .trial .bands button[aria-selected='false']:hover {
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--ink-primary);
+  }
+}
+.trial .bands button[aria-selected='true'] {
+  background: transparent;
+  color: var(--ink-secondary);
+  border: 0;
+  box-shadow: none;
 }
 
 .trial button[aria-pressed='true'],
@@ -360,7 +365,7 @@
   width: 100%;
   display: block;
   border: none;
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
 }
 .trial summary {
   padding: 12px 0;
@@ -539,20 +544,13 @@
 .trial .focus .turns {
   position: sticky;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(6px);
+  background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
   padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
   z-index: 4;
   margin: 14px -14px -12px;
   padding-inline: 14px;
   border-radius: 0 0 var(--r-lg) var(--r-lg);
-}
-.trial .focus:has(.pathway button:nth-child(5)) .pathway {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-.trial .focus:has(.pathway button:nth-child(5)) .pathway button {
-  font-size: var(--text-xs);
 }
 .trial .focus summary,
 .trial .focus button {
@@ -570,7 +568,7 @@
 
 /* 合并后的旧三课（BasicCourse 嵌入 Trial 主壳子）专用精简样式 */
 .basic-embedded {
-  padding: 14px 16px 0 !important;
+  padding: 8px 12px 0;
 }
 .basic-embedded .embed-head {
   display: flex;
@@ -665,7 +663,7 @@
   border-radius: 0;
 }
 .basic-embedded .board {
-  background: var(--bg-surface);
+  background: var(--bg-subtle);
   border: 1px solid var(--border-subtle);
   border-radius: var(--r-sm);
 }
@@ -734,8 +732,7 @@
 .basic-embedded footer.embed-footer {
   position: sticky;
   bottom: 0;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(6px);
+  background: var(--bg-surface);
   border-top: 1px solid var(--border-subtle);
   margin: 14px -16px 0;
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
@@ -784,39 +781,6 @@
   border-radius: var(--r-sm);
   overflow: hidden;
   background: #ffffff;
-}
-.live-stage-wrap.is-hero-pilot iframe {
-  position: relative;
-  z-index: 1;
-  opacity: 0;
-  transition: opacity 180ms cubic-bezier(0.2, 0, 0, 1);
-}
-.live-stage-wrap.is-hero-pilot.is-ready iframe {
-  opacity: 1;
-}
-.live-hero-preview {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 300px;
-  display: grid;
-  place-items: center;
-  background: #f2f7f4;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 1;
-  transition: opacity 220ms cubic-bezier(0.2, 0, 0, 1);
-}
-.live-stage-wrap.is-hero-pilot.is-ready .live-hero-preview {
-  opacity: 0;
-}
-:root[data-vt-dir='exit'] .live-stage-wrap.is-hero-pilot .live-hero-preview {
-  opacity: 0.94;
-  z-index: 2;
-}
-.live-hero-preview .course-hero-svg {
-  width: min(260px, 78%);
-  height: auto;
-  display: block;
 }
 .trial .mod-footer {
   display: none;
@@ -885,7 +849,7 @@
     padding: 12px 14px;
   }
   .basic-embedded {
-    padding: 12px 14px 0 !important;
+    padding: 8px 12px 0;
   }
   .basic-embedded footer.embed-footer {
     margin: 12px -14px 0;

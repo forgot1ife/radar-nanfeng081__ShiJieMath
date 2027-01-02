@@ -39,7 +39,7 @@ for(let stage=0;stage<5;stage++){
  const n=await q('.focus .pathway button').count()
  for(let i=0;i<n-1;i++){
  if(i){await p.waitForTimeout(150);await q('.turns button').last().tap()}
- await q('.pathway button[aria-pressed=true]').filter({hasText:'第 '+(i+1)+' 步'}).waitFor()
+ await q('.pathway button[aria-selected=true]').filter({hasText:'第 '+(i+1)+' 步'}).waitFor()
  if(id==='area'){
  const f=p.frameLocator('iframe')
  const r=f.locator('input[type=range]')

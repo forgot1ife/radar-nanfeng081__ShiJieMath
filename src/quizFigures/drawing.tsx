@@ -5,7 +5,7 @@ const TEAL = '#14745b', TEAL_BG = '#e5f4ee', TEAL_MID = '#7cc7b1'
 const BLUE = '#2b64a8', BLUE_BG = '#e8f1fc'
 const ORANGE = '#c45a1a', ORANGE_BG = '#fef0e1'
 const PURPLE = '#6548a0', PURPLE_BG = '#f1ecfc'
-const INK = '#1e3b46', MUTED = '#68808a', AXIS = '#8da3ad', GRID = '#e4ece8', BG = '#fbfdfb'
+const INK = '#1e3b46', MUTED = '#68808a', AXIS = '#8da3ad', GRID = '#e4ece8', BG = '#f3f6f2'
 
 const num = (p: QuizFigureParams | undefined, k: string, fallback: number) =>
  typeof p?.[k] === 'number' ? (p[k] as number) : fallback

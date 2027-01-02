@@ -40,29 +40,31 @@ export function setThumbMotionEnabled(enabled: boolean) {
   window.dispatchEvent(new CustomEvent('shijie:thumb-motion-pref-changed', { detail: { enabled } }))
 }
 
-export function isHapticSupported(): boolean {
-  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false
-  const ua = navigator.userAgent || ''
-  if (ua.includes('ShiJieOffline') || (typeof location !== 'undefined' && location.href.startsWith('file:///android_asset/'))) {
-    return false
-  }
-  return true
+export function isHapticSupported() {
+  return typeof navigator !== 'undefined' && !navigator.userAgent?.includes('ShiJieOffline') &&
+    !window.location?.href.startsWith('file:///android_asset/') && typeof navigator.vibrate === 'function'
+}
+
+let sessionSetting: boolean | undefined
+function optedIn() {
+  if (sessionSetting !== undefined) return sessionSetting
+  try { return storage.getItem(HAPTIC_KEY) !== 'off' } catch { return true }
 }
 
 export function getHapticEnabled(): boolean {
-  if (!isHapticSupported()) return false
-  try {
-    return storage.getItem(HAPTIC_KEY) !== 'off'
-  } catch {
-    return true
-  }
+  return optedIn() && isHapticSupported()
 }
 
 export function setHapticEnabled(enabled: boolean) {
-  try {
-    storage.setItem(HAPTIC_KEY, enabled ? 'on' : 'off')
-  } catch {}
+  sessionSetting = enabled
+  try { storage.setItem(HAPTIC_KEY, enabled ? 'on' : 'off') } catch {}
 }
+
+export function triggerHaptic(kind: 'complete' | 'correct') {
+  if (!getHapticEnabled()) return
+  try { navigator.vibrate(kind === 'complete' ? 16 : 8) } catch {}
+}
+
 
 export function syncMotionPreference() {
   try {
@@ -72,12 +74,6 @@ export function syncMotionPreference() {
   } catch {}
 }
 
-export function triggerHaptic(kind: 'complete' | 'correct') {
-  if (!isHapticSupported() || !getHapticEnabled()) return
-  try {
-    navigator.vibrate(kind === 'complete' ? 16 : 8)
-  } catch {}
-}
 
 export function readAwarded(): Record<string, true> {
   try {

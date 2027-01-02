@@ -1,0 +1,320 @@
+/* Unified lesson-view design system (all 112 courses: Foundation, Focus, interactive mods, NormalChapter, BasicCourse).
+ * Zero :has() parent selectors for 100% legacy Android WebView compatibility.
+ */
+.trial.in-lesson {
+  --space-1: var(--sp-1);
+  --space-2: var(--sp-2);
+  --space-3: var(--sp-3);
+  --space-4: var(--sp-4);
+  --space-6: var(--sp-6);
+  --space-8: 32px;
+  --icon-sm: 16px;
+  --icon-md: 24px;
+  --icon-lg: 32px;
+  --touch-min: 44px;
+  --paper: var(--bg-surface);
+  --well: var(--bg-subtle);
+  --inner: 8px;
+  --inset: var(--space-4);
+}
+.trial.in-lesson header {
+  background: var(--bg-surface);
+  backdrop-filter: none;
+}
+.trial.in-lesson header .top {
+  width: min(708px, 100% - 48px);
+  height: 52px;
+}
+.trial.in-lesson header .brand svg { width: var(--icon-lg); height: var(--icon-lg); }
+.trial.in-lesson header button {
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  gap: var(--space-1);
+  border-radius: var(--inner);
+}
+.trial.in-lesson > main {
+  width: min(740px, 100% - 24px);
+  padding-top: 8px;
+}
+.trial.in-lesson article.leaf {
+  margin-top: 0;
+  padding: var(--space-3) var(--inset) var(--space-6);
+  border: 0;
+  border-radius: var(--r-sheet);
+  background: var(--paper);
+  box-shadow: none;
+}
+.trial.in-lesson :is(.lesson-hero-bar, .mod-head, .embed-head) {
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  border: 0;
+}
+.trial.in-lesson [data-lesson-hero] h1 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.32;
+  text-align: left;
+}
+.trial.in-lesson [data-lesson-hero] :is(small, .embed-kicker) {
+  display: block;
+  margin: var(--space-1) 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--ink-muted);
+}
+.trial.in-lesson .exam-ref { white-space: nowrap; }
+
+/* Unified touch targets & crisp inner radii (preserve independent scale press bounce from tokens.css) */
+.trial.in-lesson .leaf :is(button, summary, input) {
+  gap: 8px;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  box-sizing: border-box;
+  border-radius: var(--inner);
+  box-shadow: none;
+  background-image: none;
+}
+
+/* Segmented step bar with zero-dependency dual-layer clip-path capsule pill (Foundation & Focus) */
+.trial.in-lesson .pathway.has-sliding-pill {
+  display: grid;
+  gap: 4px;
+  padding: 4px;
+  margin: var(--space-3) 0 var(--space-4);
+  border-radius: 12px;
+  background: var(--well);
+}
+.trial.in-lesson .pathway.has-sliding-pill button,
+.trial.in-lesson .pathway.has-sliding-pill > .sliding-pill-overlay > .sliding-pill-label {
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 0 4px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.trial.in-lesson .pathway.has-sliding-pill button {
+  border: 0;
+  background: transparent;
+  color: var(--ink-secondary);
+}
+.trial.in-lesson .pathway.has-sliding-pill button[aria-selected='true'] {
+  background: transparent;
+  color: var(--ink-secondary);
+}
+
+/* Multi-row step grid for 11-step NormalChapter */
+.trial.in-lesson .pathway.pathway-multi {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin: var(--space-3) 0 var(--space-4);
+  border-radius: 12px;
+  background: var(--well);
+}
+.trial.in-lesson .pathway.pathway-multi button {
+  min-width: 0;
+  padding: 0 4px;
+  border: 0;
+  font-size: var(--text-xs);
+}
+.trial.in-lesson .pathway.pathway-multi button[aria-pressed='false'] {
+  background: transparent;
+  color: var(--ink-secondary);
+}
+.trial.in-lesson .pathway.pathway-multi button[aria-pressed='true'] {
+  background: var(--brand-primary);
+  color: var(--brand-on-dark);
+}
+
+/* Mascot: 2-line-tall Q-chibi avatar leading first two lines, speaker name + colon inline */
+.trial.in-lesson .leaf .mascot {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+  margin: var(--space-3) 0 var(--space-4);
+}
+.trial.in-lesson .leaf .mascot.mood-happy,
+.trial.in-lesson .leaf .mascot.mood-sad {
+  padding: 12px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-sm);
+}
+.trial.in-lesson .leaf .mascot.mood-happy {
+  background: var(--state-correct-bg);
+  border-color: var(--state-correct-border);
+}
+.trial.in-lesson .leaf .mascot.mood-sad {
+  background: var(--state-wrong-bg);
+  border-color: var(--state-wrong-border);
+}
+.trial.in-lesson .leaf .mascot-art {
+  width: 42px;
+  height: 42px;
+  margin: 1px 10px 0 0;
+}
+.trial.in-lesson .leaf .mascot.mascot-block .mascot-art {
+  margin: 1px 0 0;
+}
+.trial.in-lesson .leaf .mascot-art img {
+  width: 42px;
+  height: 42px;
+}
+.trial.in-lesson .leaf .mascot-speech,
+.trial.in-lesson .leaf .mascot-say p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+.trial.in-lesson .leaf .mascot.mood-happy .mascot-speech { color: var(--state-correct-ink); }
+.trial.in-lesson .leaf .mascot.mood-sad .mascot-speech { color: var(--state-wrong-ink); }
+.trial.in-lesson .leaf .mascot-say .wt-tags { margin: 2px 0 0; }
+
+/* Figure header bar + 44px touch target fullscreen toggle */
+.trial.in-lesson .leaf .visual-bar {
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  gap: 8px;
+  font-size: 14px;
+}
+.trial.in-lesson .leaf .visual-bar button {
+  color: var(--brand-text);
+  background: transparent;
+  border: none;
+  padding: 0 8px;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .trial.in-lesson .leaf .visual-bar button:hover { background: var(--well); }
+}
+
+/* Pair BasicVisual's heading with Enlarge's button cleanly on one row */
+.trial.in-lesson .basic .visual-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+}
+.trial.in-lesson .basic .visual-bar { grid-area: 1 / 2; margin-bottom: var(--space-2); }
+.trial.in-lesson .basic .visual-panel > .tryit { display: contents; }
+.trial.in-lesson .basic .visual-panel > .tryit > b {
+  grid-area: 1 / 1;
+  align-self: center;
+  font-size: 14px;
+  margin-bottom: var(--space-2);
+  color: var(--ink-primary);
+}
+.trial.in-lesson .basic .visual-panel > :not(.visual-bar):not(.tryit) {
+  grid-column: 1 / -1;
+}
+.trial.in-lesson .basic .tryit > :not(b) {
+  grid-column: 1 / -1;
+}
+.trial.in-lesson .basic .tryit .mini {
+  margin: 0;
+  padding: 10px;
+  border-radius: var(--inner);
+  background: var(--well);
+  box-sizing: border-box;
+}
+.trial.in-lesson .leaf .slide { margin: var(--space-3) 0 0; }
+.trial.in-lesson .leaf input[type='range'] { accent-color: var(--brand-primary); margin: 0; }
+
+/* Unified surfaces: clean paper & subtle well, zero box-in-box */
+.trial.in-lesson .leaf :is(.explain, .wt-step, .wt-card) {
+  margin: var(--space-3) 0 0;
+  padding: 12px 14px;
+  border: none;
+  box-shadow: none;
+  border-radius: var(--inner);
+  background: var(--well);
+}
+.trial.in-lesson .leaf details {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--paper);
+  border-radius: 0;
+}
+.trial.in-lesson .leaf details summary { padding: 10px 0; line-height: 28px; }
+.trial.in-lesson .leaf .wt-body { padding: 4px 0 14px; gap: 12px; }
+.trial.in-lesson .leaf :is(.wt-bar, .wt-nav, .choices, .turns) { gap: 10px; }
+.trial.in-lesson .leaf :is(.choices button, .jump, .reveal, .turns button, .wt-nav button) { padding: 10px 14px; }
+.trial.in-lesson .leaf .wt-nav button { padding: 4px 10px; }
+
+.trial.in-lesson .leaf .turns {
+  margin: var(--space-4) 0 0;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+  background: var(--paper);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.trial.in-lesson .leaf .jump {
+  margin: 10px 0 0;
+  background: var(--well);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+}
+.trial.in-lesson .leaf .step-pane > h2 { margin: var(--space-3) 0; gap: 8px; }
+.trial.in-lesson .leaf .step-pane > p {
+  margin: var(--space-3) 0;
+  color: var(--ink-primary);
+  font-size: 15px;
+  line-height: 1.68;
+  text-wrap: pretty;
+}
+.trial.in-lesson .leaf .choices { margin: var(--space-4) 0; grid-auto-rows: 1fr; }
+.trial.in-lesson .leaf .visual-panel.expanded { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+.trial.in-lesson .leaf .reveal { margin: var(--space-3) 0 0; }
+.trial.in-lesson .leaf .wt-head { margin: 0 0 8px; gap: 8px; }
+.trial.in-lesson .leaf .wt-head small { font-size: var(--text-xs); color: var(--ink-muted); }
+.trial.in-lesson .leaf .wt-diagram { padding: 10px; border-radius: var(--inner); box-shadow: none; border: 0; }
+.trial.in-lesson .leaf .wt-tags { gap: 6px; }
+.trial.in-lesson .leaf .wt-tags span { padding: 4px 10px; border-radius: var(--inner); }
+.trial.in-lesson .leaf .wt-step b { margin-bottom: 4px; }
+.trial.in-lesson .leaf .wt-step p { font-size: 14px; line-height: 1.6; margin: 6px 0 0; }
+.trial.in-lesson .leaf .wt-bar { flex-wrap: wrap; }
+.trial.in-lesson .leaf .tools { margin: var(--space-3) 0; gap: 8px; }
+.trial.in-lesson .leaf .tools button { padding: 0 10px; }
+.trial.in-lesson .leaf .papercheck input { margin: 8px 0 0; }
+.trial.in-lesson .leaf .papercheck button { padding: 0 14px; }
+.trial.in-lesson .leaf .formula { padding: 6px 0; }
+.trial.in-lesson .mod-stage { margin: 0 0 var(--space-3); padding: 0; border: none; background: transparent; }
+.trial.in-lesson .mod-stage iframe { display: block; width: 100%; border: none; }
+.trial.in-lesson .live-stage-wrap { border-radius: var(--inner); }
+
+/* Self-test options: semantic icon + color for both right & wrong */
+.trial.in-lesson .basic .choices button { display: flex; align-items: center; }
+.trial.in-lesson .choices svg {
+  margin-left: auto;
+  flex: none;
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+.trial.in-lesson .answer-ok { color: var(--brand-primary); }
+.trial.in-lesson .answer-no { color: var(--state-wrong-solid); }
+.trial.in-lesson .choices button.is-wrong {
+  background: var(--state-wrong-bg);
+  color: var(--state-wrong-ink);
+  border-color: var(--state-wrong-border);
+}
+
+/* BasicCourse embedded polish */
+.trial.in-lesson .basic-embedded { padding-bottom: 0; }
+.trial.in-lesson .embed-stepbar { padding: 4px 0 0; }
+.trial.in-lesson .basic-embedded .lesson { padding-top: 10px; }
+.trial.in-lesson .lesson h2 { margin-bottom: 6px; }
+.trial.in-lesson .lesson > p { margin: 6px 0; line-height: 1.6; color: var(--ink-primary); }
+.trial.in-lesson .lesson .tip { margin: 10px 0; padding: 10px 12px; line-height: 1.55; }
+.trial.in-lesson .lesson .lab { margin-top: 10px; padding: 10px; border-radius: var(--inner); }
+.trial.in-lesson .lesson .graph { margin: 6px auto; }
+.trial.in-lesson .lesson .slider input { min-height: 44px; }
+.trial.in-lesson .basic-embedded footer.embed-footer { margin-inline: -16px; padding-inline: 16px; }
+@media (max-width: 480px) {
+  .trial.in-lesson .lesson .board { height: 236px; }
+}

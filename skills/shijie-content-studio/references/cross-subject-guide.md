@@ -1,4 +1,4 @@
-# 拾阶跨学科二次开发指南（v2027.5.0 · 零基础 AI 辅助版）
+# 拾阶跨学科二次开发指南（v2027.6.1 · 零基础 AI 辅助版）
 
 > 本文基于 **拾阶数学（ShiJieMath v2027.4.0）** 实际开源源码与完整工程链路编写，面向希望借助 AI（Codex / Antigravity / Claude Code / Gemini / DeepSeek 等）将本项目改造成**物理、化学、历史、政治、地理等任意学科**离线学习软件的创作者。
 >
@@ -393,3 +393,7 @@ AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式�
 路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
 
 `node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。
+
+## 2027.6.1 UI 设计规范与微交互复用
+
+基于路线 A 二次开发时自动继承 `src/tokens.css`、`src/lesson-ui.css`、`src/SlidingTabs.tsx`、`src/live-unified.css` 与 `src/Mascot.tsx`：纯色无网格画布、4/8px 留白与同心圆角、≥44px 热区、双层 `clip-path` 等宽轻回弹胶囊滑块、独立 `scale` 按压回弹与 2 行 Q 版助教「开口说」排版（不再内置大立绘）。自定义学科图形优先保持干净浅纯色底，避免叠加杂乱装饰网格与多余外框。

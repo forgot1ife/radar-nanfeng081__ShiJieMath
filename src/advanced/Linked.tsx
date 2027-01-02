@@ -85,12 +85,13 @@ function Chart({
       })
     const start = t ? 0 : lo
     for (let i = Math.ceil(lo); i < hi - 0.24; i++) {
-      line(i, 0, i, top, '#dce6e2')
+      line(i, 0, i, top * 0.018, '#8ca39b')
       text(i, zoom ? -0.17 : -0.72, String(i))
     }
     for (const k of zoom ? [0.5, 1, 1.5] : [1, 3, 5, 7]) {
       const border = (k === 1 && mode !== 1) || (k === 7 && mode !== 0)
-      line(start, k, hi, k, border ? '#599880' : '#dfe9e4', border ? 1.4 : 1, border ? 2 : 0)
+      if (border) line(start, k, hi, k, '#599880', 1.4, 2)
+      else line(0, k, hi * 0.012, k, '#8ca39b')
       text(zoom ? -0.31 : -0.24, k, String(k))
     }
     line(lo, 0, hi, 0, '#8ca39b', 1.3)

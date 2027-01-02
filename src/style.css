@@ -540,11 +540,11 @@ footer {
 }
 .plot {
   padding: 0 18px 17px;
-  background: white;
+  background: var(--bg-subtle);
   border-radius: 16px;
 }
 .lab:has(.plot) {
-  background: white;
+  background: var(--bg-subtle);
 }
 .equation {
   min-height: 39px;
@@ -561,7 +561,7 @@ footer {
 .board {
   width: 100%;
   height: clamp(260px, 36vh, 350px);
-  background: #fbfdfb;
+  background: var(--bg-subtle);
   overflow: hidden;
   border-radius: 12px;
   pointer-events: none;

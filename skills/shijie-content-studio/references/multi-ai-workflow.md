@@ -1,4 +1,4 @@
-# 拾阶教材「多 AI 接力」完整实战工作流（v2027.5.0 跨学科实战版）
+# 拾阶教材「多 AI 接力」完整实战工作流（v2027.6.1 跨学科实战版）
 
 > 这是《拾阶数学（ShiJieMath）》的真实复盘，并结合 **物理《牛顿第二定律》** 与 **历史《商鞅变法》** 两个完整跨学科复刻示例及 v2027.4.0 工程规范更新。
 > 核心秘诀不是指望某一个 AI 一句话生成整本教材，而是**让擅长不同环节的 AI 各司其职，且每一轮小步快跑、及时真机验货再迭代**。
@@ -87,3 +87,10 @@
 路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
 
 `node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。
+
+## 2027.6.1 UI 美化与微交互验收规范
+
+UI 改造与新学科开发须遵守统一设计体系（`src/tokens.css`、`src/lesson-ui.css`、`src/SlidingTabs.tsx`、`src/live-unified.css`）：
+- **布局与画布**：16/24/32px 图标档位、≥44px 触控热区、4/8px 留白、同心圆角、纯色 `#f3f6f2` 无网格互动图底、去框套框与无意义标签；
+- **动效与排版**：分段/步骤导航统一使用双层 `clip-path` 等宽轻回弹胶囊滑块（`offsetLeft/offsetWidth` 测量、`role="tablist"`），按键采用独立 `scale` 分档回弹（列表项不缩放防滑屏闪烁），助教采用 42×42px 2 行 Q 版左浮「开口说」排版，且全部动效尊重 `prefers-reduced-motion`；
+- **分工验收**：涉及 UI/交互查验优先做 390×844 真机级截图与动效中帧核验，确认手感后再推广。

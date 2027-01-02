@@ -1,3 +1,4 @@
+import {Check,X} from 'lucide-react'
 import {storage} from './storage'
 import {QuestionArt,Citation,Enlarge} from './Visual'
 import {useState} from 'react'
@@ -13,6 +14,7 @@ import {PaperCheck} from './PaperCheck'
 import {Recall,hasRecall} from './Recall'
 import {ExamWalkthrough} from './ExamWalkthrough'
 import {MascotCard,personas,pickPersona} from './Mascot'
+import {SlidingTabs} from './SlidingTabs'
 import {hasCourseThumb} from './CourseThumb'
 import {spawnCompletionStar,triggerHaptic} from './motion'
 
@@ -52,8 +54,8 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  answer(j)
  }
  return <article className="leaf focus basic">
- <div className="lesson-hero-bar" data-lesson-hero="true"><small>{bands[f.stage]} 分　·　{f.book}</small><h1>{f.name}</h1><div className="source">{f.exam}</div></div><Citation source={f.source}/>
- <div className="pathway">{steps.map((s,i)=><button key={s} aria-pressed={step===i} onClick={()=>go(i)}>{s}</button>)}</div>
+ <div className="lesson-hero-bar" data-lesson-hero="true"><h1>{f.name}</h1><small>{bands[f.stage]} 分　·　{f.book} · <span className="exam-ref">{f.exam}</span></small></div><Citation source={f.source}/>
+ <SlidingTabs className="pathway" ariaLabel="课程步骤" activeIndex={step} onSelect={go} items={steps.map(s=>({key:s,label:s}))} pillRadius={8} cols={4}/>
  {lost&&<small>浏览器禁止保存，关闭页面后进度可能丢失。</small>}
  <div key={step} className={'step-pane'+(dir?' step-pane-'+dir:'')}>
  {step===0&&<><MascotCard id={id} stage={f.stage} size="chibi" mood="idle" richText={f.intro}/><div className="hero-model-box" data-hero-model={hasCourseThumb(id)?'true':undefined}><Enlarge><BasicVisual id={id}/></Enlarge></div></>}
@@ -68,7 +70,7 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  {step===3&&repeat&&hasRecall(id)&&<><Recall id={id} round={round} record={ok=>{if(reviewed)return;save({step:3,round:round+1,recent:ok,recovered:ok,due:Date.now()+day*(ok?7:1)});showResult(true)}}/>{reviewed&&<small>{badge(id)}</small>}</>}
  {step===3&&(!repeat||!hasRecall(id))&&<><small>独立小测 · 改换条件，先写结果再选。只记录本轮第一次作答。</small><p><Text text={f.test}/></p>
  <Citation source={f.questionSource}/><QuestionArt figures={f.figures} answered={choice>=0} wrong={choice>=0&&choice!==f.correct}/>
- <div className="choices">{order.map(j=><button key={j} disabled={choice===f.correct&&choice!==j} aria-pressed={choice===j} onClick={()=>select(j)}><Text text={f.options[j]}/></button>)}</div>
+ <div className="choices">{order.map(j=><button key={j} className={choice===j&&j!==f.correct?'is-wrong':undefined} disabled={choice===f.correct&&choice!==j} aria-pressed={choice===j} onClick={()=>select(j)}><Text text={f.options[j]}/>{choice===j&&(j===f.correct?<Check className="answer-ok" size={16} aria-label="正确"/>:<X className="answer-no" size={16} aria-label="错误"/>)}</button>)}</div>
  {choice>=0&&<><Citation source={f.solutionSource}/><MascotCard id={id} stage={f.stage} size="chibi" mood={choice===f.correct?'happy':'sad'} asStatus prefix={choice===f.correct?'这次答对了。':'再检查一下。'} richText={f.feedback[choice]}/><small>{badge(id)}。答对一道题还需要隔天复查。</small></>}
  {choice===f.correct&&hasRecall(id)&&<details><summary>不用选项，换数再算一次</summary><Recall id={id} round={round+2}/></details>}
  {choice>=0&&choice!==f.correct&&<QuickDiagnosis id={id} link={link}/>}

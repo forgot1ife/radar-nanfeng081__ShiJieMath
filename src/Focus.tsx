@@ -10,6 +10,7 @@ import {foundations} from './foundations'
 import {Explore} from './Explore'
 import {ExamWalkthrough} from './ExamWalkthrough'
 import {MascotCard,personas,pickPersona} from './Mascot'
+import {SlidingTabs} from './SlidingTabs'
 import {hasCourseThumb} from './CourseThumb'
 import {spawnCompletionStar,triggerHaptic} from './motion'
 const teal='#057664',blue='#3264ad',red='#c6491a',gray='#93a9b5'
@@ -131,8 +132,8 @@ export function Focus({id,link,lab}:{id:string;link:(id:string)=>void;lab:React.
  const chain=steps[id]||[],test=id==='stop'?undefined:checks[id]
  const next=Object.keys(units).filter(k=>units[k].back===id)
  return <article className="leaf focus">
- <div className="lesson-hero-bar" data-lesson-hero="true"><small>{bands[u.stage]} 分　·　{u.book}</small><h1>{u.name}</h1><div className="source">{u.exam}</div></div><Citation source={u.source}/>
- <div className="pathway">{[...u.steps.map((_,j)=>'第 '+(j+1)+' 步'),'真题回练'].map((title,j)=><button key={title} aria-pressed={j===i} onClick={()=>stage(j)}>{title}</button>)}</div>
+ <div className="lesson-hero-bar" data-lesson-hero="true"><h1>{u.name}</h1><small>{bands[u.stage]} 分　·　{u.book} · <span className="exam-ref">{u.exam}</span></small></div><Citation source={u.source}/>
+ <SlidingTabs className="pathway" ariaLabel="课程步骤" activeIndex={i} onSelect={stage} items={[...u.steps.map((_,j)=>({key:'s'+j,label:'第 '+(j+1)+' 步'})),{key:'exam',label:'真题回练'}]} pillRadius={8} cols={u.steps.length+1}/>
  <div key={i} className={'step-pane'+(dir?' step-pane-'+dir:'')}>
  {i<last?<><h2>{u.steps[i][0]}</h2><p>{u.steps[i][1]}</p>
  <div className="hero-model-box" data-hero-model={hasCourseThumb(id)?'true':undefined}><Enlarge>{id==='area'?lab:setup[id]?<Figure id={id} i={i}/>:<Explore id={id} i={i}/>}</Enlarge></div>

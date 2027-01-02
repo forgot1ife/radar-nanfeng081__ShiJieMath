@@ -134,11 +134,11 @@ export default function Graph({
     }
     g.suspendUpdate()
     for (let i = Math.ceil(l); i < r; i++) {
-      segment([i, up], [i, down], '#e4ece9')
+      if (i) segment([i, 0], [i, (up - down) * 0.012], grey)
       if (i && i > l && i < r - 0.4) label(i, -(up - down) * 0.051, String(i))
     }
     for (let i = Math.ceil(down); i < up; i++) {
-      segment([l, i], [r, i], '#e4ece9')
+      if (i) segment([0, i], [(r - l) * 0.01, i], grey)
       if (i && i > down && i < up - 0.65 && (up - down < 12 || i % 2 === 0))
         label(-(r - l) * 0.04, i, String(i))
     }

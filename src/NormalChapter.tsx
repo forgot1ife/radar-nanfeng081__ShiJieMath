@@ -29,10 +29,10 @@ export function NormalChapter({ link }: { link: (id: string) => void }) {
   return (
     <article className="leaf focus">
       <div className="lesson-hero-bar" data-lesson-hero="true">
-        <small>{i === 6 ? sample.exam : sample.book} · {i + 1}/11</small>
         <h1>{sample.name}</h1>
+        <small>{i === 6 ? sample.exam : sample.book} · {i + 1}/11</small>
       </div>
-      <div className="pathway">
+      <div className="pathway pathway-multi">
         {['旗杆', '反例', '折纸', '判定', '找线', '辅助线', '真题', '推理', '证明', '迁移', '独立写'].map((s, j) => (
           <button key={s} aria-pressed={j === i} onClick={() => move(j)}>
             {s}

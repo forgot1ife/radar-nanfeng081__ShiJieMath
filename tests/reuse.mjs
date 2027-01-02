@@ -11,7 +11,7 @@ for(const w of [390,320,1280]){
  p.on('pageerror',e=>{bad.push(e.message); console.log('err',e.message.slice(0,80))})
  p.on('request',q=>{if(/^http/.test(q.url()))bad.push(q.url())})
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
- const tap=t=>p.getByRole('button',{name:t,exact:true}).first().tap()
+ const tap=t=>p.getByRole('button',{name:t,exact:true}).or(p.getByRole('tab',{name:t,exact:true})).first().tap()
  const home=async()=>{await p.waitForTimeout(260);await p.getByText('课程目录',{exact:true}).first().tap();await p.locator('.cover').waitFor()}
  const shot=async s=>{if(w===390)await p.screenshot({path:'test-results/reuse/book'+s+'.png'})}
  const drag=async el=>{

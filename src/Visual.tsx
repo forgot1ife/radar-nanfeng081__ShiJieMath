@@ -21,7 +21,7 @@ export function Citation({source}:{source?:Source}){
 }
 
 // Keep the child mounted while expanding so sliders, camera and student input survive.
-export function Enlarge({children}:{children:ReactNode}){
+export function Enlarge({children,heading}:{children:ReactNode;heading?:string}){
  const [full,set]=useState(false), box=useRef<HTMLDivElement>(null)
  useEffect(()=>{
   if(!full)return
@@ -41,7 +41,7 @@ export function Enlarge({children}:{children:ReactNode}){
   return ()=>{for(const el of inert)el.removeAttribute('inert');document.body.style.overflow=prev;window.removeEventListener('keydown',key)}
  },[full])
  return <div ref={box} className={'visual-panel'+(full?' expanded':'')} role={full?'dialog':undefined} aria-modal={full||undefined} aria-label={full?'图示全屏':undefined}>
-  <div className="visual-bar"><button type="button" aria-expanded={full} onClick={()=>{if(box.current)box.current.scrollTop=0;set(!full)}}>{full?'退出全屏':'全屏查看'}</button></div>
+  <div className="visual-bar">{heading&&<b>{heading}</b>}<button type="button" aria-expanded={full} onClick={()=>{if(box.current)box.current.scrollTop=0;set(!full)}}>{full?'退出全屏':'全屏查看'}</button></div>
   {children}
  </div>
 }

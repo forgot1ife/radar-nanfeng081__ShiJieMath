@@ -19,6 +19,7 @@ import apache from '../research/reuse/gaoshu/LICENSE?raw'
 import mit from '../research/reuse/math-viz-demos/LICENSE?raw'
 import three from '../node_modules/three/LICENSE?raw'
 import './trial.css'
+import './lesson-ui.css'
 import {Focus,bands as titles} from './Focus'
 import {units} from './units'
 import {Foundation,badge,due,progress as foundationProgress,title} from './Foundation'
@@ -28,6 +29,7 @@ import {Live,type Model} from './Live'
 import {Enlarge} from './Visual'
 import {stageHints} from './mascotConfig'
 import {MascotCard} from './Mascot'
+import {SlidingTabs} from './SlidingTabs'
 
 type Link={id:string;title:string;tip:string;status:string;url:string}
 const basicIds=new Set(basicCourses.map(c=>c.id))
@@ -54,7 +56,10 @@ export function Trial({list,basic,Mark}:{list:Link[];basic?:BasicProgress;Mark:(
  const [hapticOn,setHapticOn]=useState(()=>getHapticEnabled())
  const scrollYRef=useRef(0)
  const originRef=useRef<{kind:'cover'|'card';id:string}>({kind:'cover',id:''})
- useEffect(()=>{syncMotionPreference()},[])
+ useEffect(()=>{
+  syncMotionPreference()
+ },[])
+ const toggleHaptic=(v:boolean)=>{setHapticEnabled(v);setHapticOn(v)}
  const isItemCompleted=(id:string):boolean=>{
   if(basicIds.has(id)){
    const c=basicCourses.find(x=>x.id===id)
@@ -109,8 +114,9 @@ export function Trial({list,basic,Mark}:{list:Link[];basic?:BasicProgress;Mark:(
   const ok=qClean.split(/\s+/).every(tok=>tok==='指数对数'?(hay.includes('指数')||hay.includes('对数')):hay.includes(tok))
   return ok?{id,stage,name,sub}:null
  }).filter(Boolean) as {id:string;stage:number;name:string;sub:string}[])):[]
- return <div className="trial"><header><div className="top wrap"><div className="brand"><Mark/>拾阶数学</div>{active?<button onClick={backToCatalog}><ArrowLeft size={16}/>课程目录</button>:<div className="top-right-tools"><button type="button" className={'thumb-toggle-btn'+(thumbMotionOn?' is-on':'')} aria-pressed={thumbMotionOn} aria-label={thumbMotionOn?'小图动效，点击关闭':'小图动效，点击开启'} onClick={()=>{const v=!thumbMotionOn;setThumbMotionOn(v);setThumbMotionEnabled(v)}}>{thumbMotionOn?<Sparkles size={13}/>:<PauseCircle size={13}/>}<span>小图动效</span></button><small className="region-badge">全国Ⅰ卷·2027</small></div>}</div></header>
- <main>{basicIds.has(active)?<BasicCourse initial={{...basicState,course:active}} embedded onExit={backToCatalog} onProgress={setBasicState}/>:foundations[active]?<Foundation key={active} id={active} link={link} exit={backToCatalog}/>:active==='normal'?<NormalChapter link={link}/>:units[active]&&!m?<Focus key={active} id={active} link={link} lab={active==='area'?<Live id="area"/>:null}/>:m?<article className="leaf focus mod-leaf"><div className="mod-head" data-lesson-hero="true"><small>{titles[at]} 分 · {m[2]}</small><h1>{m[0]}</h1></div><div className="mod-body-reveal"><MascotCard id={active} stage={at} size="chibi" mood="idle" text={m[3]}/></div><div className="mod-stage"><Enlarge><Live id={active as Model}/></Enlarge></div><div className="mod-body-reveal"><ExamWalkthrough id={active} exam={m[2]} ask={m[3]} steps={[m[4]]} result="可结合上方互动图重新拖动验证每一步条件。" summaryText="回到高考 · 可视化原题讲解" onOpen={summaryEl=>spawnCompletionStar(summaryEl,active)}/>{active==='ellipse'&&<button className="jump branch" onClick={e=>link('focus26',e.currentTarget,'card')}>2026 首问 · 自己写方程 →</button>}{active==='wave'&&<button className="jump" onClick={e=>link('trig',e.currentTarget,'card')}>← 回看特殊角</button>}{active==='wave'&&<button className="jump branch" onClick={e=>link('even',e.currentTarget,'card')}>进阶 · 根据对称性找相位 →</button>}</div></article>:<>
+ return <div className={active?'trial in-lesson':'trial'}><header><div className="top wrap"><div className="brand"><Mark/>拾阶数学</div>{active?<button onClick={backToCatalog}><ArrowLeft size={16}/>课程目录</button>:<div className="top-right-tools"><button type="button" className={'thumb-toggle-btn'+(thumbMotionOn?' is-on':'')} aria-pressed={thumbMotionOn} aria-label={thumbMotionOn?'小图动效，点击关闭':'小图动效，点击开启'} onClick={()=>{const v=!thumbMotionOn;setThumbMotionOn(v);setThumbMotionEnabled(v)}}>{thumbMotionOn?<Sparkles size={13}/>:<PauseCircle size={13}/>}<span>小图动效</span></button><small className="region-badge">全国Ⅰ卷·2027</small></div>}</div></header>
+ <main>
+ {basicIds.has(active)?<BasicCourse initial={{...basicState,course:active}} embedded onExit={backToCatalog} onProgress={setBasicState}/>:foundations[active]?<Foundation key={active} id={active} link={link} exit={backToCatalog}/>:active==='normal'?<NormalChapter link={link}/>:units[active]&&!m?<Focus key={active} id={active} link={link} lab={active==='area'?<Live id="area"/>:null}/>:m?<article className="leaf focus mod-leaf"><div className="mod-head" data-lesson-hero="true"><h1>{m[0]}</h1><small>{titles[at]} 分 · <span className="exam-ref">{m[2]}</span></small></div><div className="mod-body-reveal"><MascotCard id={active} stage={at} size="chibi" mood="idle" text={m[3]}/></div><div className="mod-stage"><Enlarge heading={m[1]}><Live id={active as Model}/></Enlarge></div><div className="mod-body-reveal"><ExamWalkthrough id={active} exam={m[2]} ask={m[3]} steps={[m[4]]} result="可结合上方互动图重新拖动验证每一步条件。" summaryText="回到高考 · 可视化原题讲解" onOpen={summaryEl=>spawnCompletionStar(summaryEl,active)}/>{active==='ellipse'&&<button className="jump branch" onClick={e=>link('focus26',e.currentTarget,'card')}>2026 首问 · 自己写方程 →</button>}{active==='wave'&&<button className="jump" onClick={e=>link('trig',e.currentTarget,'card')}>← 回看特殊角</button>}{active==='wave'&&<button className="jump branch" onClick={e=>link('even',e.currentTarget,'card')}>进阶 · 根据对称性找相位 →</button>}</div></article>:<>
  <h1 className="sr-only">拾阶数学 · 2027 新高考全国Ⅰ卷课程目录</h1>
  <div className="searchbox" role="search">
   <div className="s-row">
@@ -136,7 +142,7 @@ export function Trial({list,basic,Mark}:{list:Link[];basic?:BasicProgress;Mark:(
    </svg>
   </span>
  </button>
- <div className="bands" role="group" aria-label="选择学习阶段">{titles.map((s,i)=><button key={s} aria-pressed={at===i} onClick={()=>choose(i)}>{s}</button>)}</div>
+ <SlidingTabs className="bands" ariaLabel="选择学习阶段" activeIndex={at} onSelect={i=>choose(i)} items={titles.map(s=>({key:s,label:s}))} pillRadius={10}/>
  <MascotCard stage={at} size="compact" text={stageHints[at]}/>
  <div className="catalog-controls">
   <div className="catalog-controls-row">
@@ -156,7 +162,7 @@ export function Trial({list,basic,Mark}:{list:Link[];basic?:BasicProgress;Mark:(
  <details className="prefs-panel"><summary>{hapticSupported?'动效与触觉反馈设置':'动效设置'}</summary>
   <label><span>小图动效（目录缩略图微动）</span><input type="checkbox" checked={thumbMotionOn} onChange={e=>{const v=e.target.checked;setThumbMotionOn(v);setThumbMotionEnabled(v)}}/></label>
   <label><span>页面转场与完成星星动效</span><input type="checkbox" checked={motionOn} onChange={e=>{const v=e.target.checked;setMotionOn(v);setMotionEnabled(v);if(!v)setThumbMotionOn(false);else setThumbMotionOn(getThumbMotionEnabled())}}/></label>
-  {hapticSupported&&<label><span>答对与完成时轻柔触觉反馈</span><input type="checkbox" checked={hapticOn} onChange={e=>{const v=e.target.checked;setHapticOn(v);setHapticEnabled(v)}}/></label>}
+  {hapticSupported&&<label><span>答对与完成时轻柔触觉反馈</span><input type="checkbox" checked={hapticOn} onChange={e=>toggleHaptic(e.target.checked)}/></label>}
   <small>{hapticSupported?'自动遵循系统“减弱动态效果”设置；不支持震动的设备会自动静默降级。':'自动遵循系统“减弱动态效果”设置；当前环境保持零权限运行，无需震动权限。'}</small>
  </details>
  <details><summary>模型来源与开源许可</summary><p>正弦定理、椭圆、割线和二面角取自 qzp001 的不变量动态模型实验室（gitcode.com/qzp001/gaoshu，8acf7a1，代码 Apache 2.0，文档 CC BY 4.0，creativecommons.org/licenses/by/4.0/）。正弦曲线来自一知未来 math-viz-demos（2c3a88d）。已调整手机排版、导航、说明和拖动轨迹。立体几何样章用 Three.js 投影。教学文字与教材例图对应，非教材原文。</p><pre>{apache+'\n'+mit+'\n'+three}</pre></details></>}

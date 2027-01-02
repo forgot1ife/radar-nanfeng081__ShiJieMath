@@ -355,6 +355,7 @@
   white-space: nowrap;
 }
 .canvas {
+  background: var(--bg-subtle, #f3f6f2);
   position: relative;
 }
 .canvas .board {
@@ -379,7 +380,7 @@
   top: 0;
   bottom: 0;
   color: #75827e;
-  background: repeating-linear-gradient(-45deg, #f3f4f2, #f3f4f2 6px, #e9eeeb 6px, #e9eeeb 7px);
+  background: #e6ebe7;
 }
 .trace {
   border-left: 1.6px dashed var(--dot);

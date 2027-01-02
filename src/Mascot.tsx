@@ -23,7 +23,7 @@ export function MascotCard({
  id?:string
  stage?:number
  persona?:PersonaId
- size?:'large'|'chibi'|'compact'
+ size?:'chibi'|'compact'
  mood?:Mood
  prefix?:string
  text?:string
@@ -33,17 +33,25 @@ export function MascotCard({
 }){
  const pid=persona||pickPersona(id,stage)
  const info=personas[pid]
- const src=size==='large'?info.full:info.faces[mood]
+ const src=info.faces[mood]
  const icon=size==='compact'?'':moodIcon[mood]
- const cls=`mascot mascot-${pid==='gpt'?'dragon':pid} mascot-${size} mood-${mood}`
+ const cls=`mascot mascot-${pid==='gpt'?'dragon':pid} mascot-${size} mood-${mood}${children?' mascot-block':''}`
  return <div className={cls} role={asStatus?'status':undefined}>
   <div className="mascot-art">
    <img src={src} alt={info.name} decoding="async"/>
    {icon&&<span className="mascot-fx" aria-hidden="true">{icon}</span>}
   </div>
-  <div className="mascot-say">
-   <div className="mascot-meta"><b>{info.name}</b></div>
-   {children?children:<p>{prefix&&<b>{prefix}</b>}{richText?<Text text={richText}/>:text}</p>}
-  </div>
+  {children?(
+   <div className="mascot-say">
+    <div className="mascot-meta"><b className="mascot-speaker">{info.name}：</b></div>
+    {children}
+   </div>
+  ):(
+   <p className="mascot-speech">
+    <b className="mascot-speaker">{info.name}：</b>
+    {prefix&&<b className="mascot-prefix">{prefix}</b>}
+    {richText?<Text text={richText}/>:text}
+   </p>
+  )}
  </div>
 }

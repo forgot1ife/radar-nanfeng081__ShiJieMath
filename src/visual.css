@@ -125,3 +125,10 @@
 .backup input {
   max-width: 100%;
 }
+
+.trial :is(.tryit,.proof,.prism,.mini,.fig-card,.live-stage-wrap,.lab,.lab:has(.plot),.lab .board,.venn) {
+  background: var(--bg-subtle);
+}
+.trial.in-lesson .visual-panel:not(.expanded) { margin: 0; }
+.trial.in-lesson .visual-bar { margin-bottom: 4px; }
+.trial.in-lesson .visual-bar button { min-height: 44px; padding: 4px 12px; }

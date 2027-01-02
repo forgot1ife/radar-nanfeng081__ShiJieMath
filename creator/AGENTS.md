@@ -1,4 +1,4 @@
-# AGENTS.md｜拾阶跨学科创作套件（v2027.6.0）· AI Agent 统一行动规范
+# AGENTS.md｜拾阶跨学科创作套件（v2027.6.1）· AI Agent 统一行动规范
 
 > 本文件面向 **Codex、Antigravity、Claude Code、Cursor、DeepSeek Harness** 及所有支持项目指令的 AI Agent。**不依赖任何平台的私有 Skill 加载机制**，按本文步骤执行即可带零基础用户从零做出纯离线跨学科学习软件。
 
@@ -104,3 +104,10 @@ node scripts/smoke-test.mjs output/我的学习软件.html --ids <新课ID> --se
 路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
 
 `node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。
+
+## 2027.6.1 UI 与动效规范
+
+跨学科新课默认直接复用主仓视觉与微交互规范，严禁退回框套框、装饰渐变或杂乱背景网格：
+- **基础布局与纸面视觉**：遵循 `src/tokens.css` 与 `src/lesson-ui.css`（16/24/32px 图标档位、≥44px 触控热区、4/8px 间距、同心圆角、大标题顶置、纯色 `#f3f6f2` 无网格图底、无装饰徽标、单步原题隐藏无效步进栏）。
+- **双层 `clip-path` 胶囊滑块与独立 `scale` 回弹**：分段条与步骤条复用 `src/SlidingTabs.tsx`（等宽平推 + 按距离自适应轻回弹 + 滑块内恒白字/外恒深字 + `role="tablist"` 键盘导航）；按键使用独立 CSS `scale` 分档回弹（按钮 `0.965`、大卡 `0.985`，目录列表项不缩放防滑屏闪缩），并尊重 `prefers-reduced-motion`。
+- **助教与转场**：统一使用轻量 Q 版 42×42px 头像左浮「开口说」排版（`src/Mascot.tsx` / `src/mascotConfig.ts`，不引入大立绘）；页面转场沿用 `src/motion/transition.ts` 零白屏纯色展开/收缩，不强行放大异画风缩略图。
