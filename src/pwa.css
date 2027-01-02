@@ -5,8 +5,8 @@
   justify-content: center;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 0.8rem;
-  padding: 0.6rem 1rem calc(0.6rem + env(safe-area-inset-bottom));
+  gap: 8px 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   background: var(--bg-canvas);
   color: var(--ink-secondary);
   font: var(--text-sm) / 1.45 var(--font-sans);
@@ -15,9 +15,58 @@
   background: var(--bg-surface);
   border: 1px solid var(--border-default);
   color: var(--brand-text);
-  padding: 0.4rem 0.75rem;
+  padding: 0 12px;
   border-radius: var(--r-sm);
   min-height: 44px;
   font: inherit;
+  font-weight: 600;
   cursor: pointer;
+}
+
+/* 有新版待载入时浮吸至顶栏正下方，防止老访客看不到页底提示而长期停在旧缓存 */
+.pwa-status[data-update='ready'] {
+  position: fixed;
+  top: calc(58px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(716px, calc(100% - 24px));
+  box-sizing: border-box;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 8px 12px;
+  padding: 10px 12px 10px 14px;
+  border-radius: var(--r-md);
+  background: var(--brand-ink);
+  color: var(--brand-on-dark);
+  border: 1px solid #0e3d30;
+  box-shadow: var(--shadow-pop);
+}
+.pwa-status[data-update='ready'] [role='status'] {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+.pwa-status[data-update='ready'] .pwa-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+.pwa-status[data-update='ready'] .pwa-primary {
+  background: var(--brand-bookmark-accent);
+  border-color: var(--brand-bookmark-accent);
+  color: var(--ink-primary);
+  font-weight: 700;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+.pwa-status[data-update='ready'] .pwa-dismiss {
+  background: transparent;
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--brand-on-dark-muted);
+  padding: 0 10px;
+  min-width: 44px;
+  white-space: nowrap;
 }

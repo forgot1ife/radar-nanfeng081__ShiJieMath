@@ -1,23 +1,44 @@
 import './pwa.css'
 
-// 仅由 Pages 构建引入。缓存操作和学习记录使用不同的存储 API。
+// 仅由 Pages 构建引入（离线 HTML 与安卓 APK 完全不引入）。缓存操作和学习记录使用不同的存储 API。
 const status = document.createElement('aside')
 status.className = 'pwa-status'
 status.setAttribute('aria-label', '离线可用状态')
 const message = document.createElement('span')
 message.setAttribute('role', 'status')
+const actions = document.createElement('div')
+actions.className = 'pwa-actions'
 const action = document.createElement('button')
 action.type = 'button'
-status.append(message, action)
+action.className = 'pwa-primary'
+const dismiss = document.createElement('button')
+dismiss.type = 'button'
+dismiss.className = 'pwa-dismiss'
+dismiss.textContent = '稍后'
+dismiss.hidden = true
+actions.append(action, dismiss)
+status.append(message, actions)
 document.body.append(status)
 
 let registration: ServiceWorkerRegistration | undefined
 let acceptedUpdate = false
-function show(text: string, label?: string, onClick?: () => void) {
+function show(text: string, label?: string, onClick?: () => void, isUpdate = false) {
   message.textContent = text
   action.hidden = !label
   action.textContent = label || ''
   action.onclick = onClick || null
+  if (isUpdate) {
+    status.dataset.update = 'ready'
+    dismiss.hidden = false
+    dismiss.onclick = () => {
+      delete status.dataset.update
+      dismiss.hidden = true
+    }
+  } else {
+    delete status.dataset.update
+    dismiss.hidden = true
+    dismiss.onclick = null
+  }
 }
 
 async function showReady() {
@@ -46,11 +67,11 @@ async function refreshCache() {
 }
 
 function showUpdate(worker: ServiceWorker) {
-  show('已下载新版。请先完成当前作答，再载入新版。', '载入新版', () => {
+  show('已下载新版，点击即可切换（进度保留）。', '载入新版', () => {
     acceptedUpdate = true
     show('正在切换课程缓存…')
     worker.postMessage({ type: 'SKIP_WAITING' })
-  })
+  }, true)
 }
 
 async function checkForUpdate() {
